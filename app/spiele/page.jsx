@@ -2,8 +2,8 @@ import SpieleContent from "./spiele-content";
 import { createClient } from "../../lib/supabase/server";
 
 export const metadata = {
-  title: "Spiele — BC Frankfurt 1912",
-  description: "Alle Ligaspiele, Turniere und Termine des BC Frankfurt 1912 e.V. — als Liste oder Kalender.",
+  title: "Spiele · BC Frankfurt 1912",
+  description: "Alle Ligaspiele, Turniere und Termine des BC Frankfurt 1912 e.V., als Liste oder Kalender.",
 };
 
 export default async function SpielePage() {

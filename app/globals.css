@@ -790,6 +790,26 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+.tables-hour-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--ink-100);
+  border: 1px solid var(--ink-400);
+  border-radius: 10px;
+  color: var(--bone-100);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  padding: 10px 40px 10px 16px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9b896' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.tables-hour-select:hover { border-color: var(--brass-500); }
+.tables-hour-select:focus { outline: none; border-color: var(--brass-500); }
+
 
 .article-body p { font-size: 15px; line-height: 1.8; color: var(--bone-200); margin: 0 0 16px; }
 .article-body p:last-child { margin-bottom: 0; }
@@ -1224,8 +1244,8 @@ section {
 
 .section-head {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 80px;
+  grid-template-columns: 1.6fr 1.4fr;
+  gap: 64px;
   margin-bottom: 80px;
   align-items: end;
 }
@@ -1260,6 +1280,25 @@ section {
 .section-title em {
   font-style: italic;
   color: var(--brass-500);
+}
+
+.section-head .section-title {
+  font-size: clamp(30px, 3vw, 44px);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .section-head .section-title {
+    white-space: normal;
+  }
+  .section-head .section-lede {
+    max-width: 640px;
+  }
 }
 
 .section-lede {
@@ -1583,13 +1622,15 @@ section {
 
 .discipline-detail-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
+  grid-template-columns: 0.5fr 1fr;
+  gap: 40px;
   padding-bottom: 16px;
+  align-items: center;
 }
 
 .discipline-detail-img {
   aspect-ratio: 16/10;
+  max-width: 280px;
   background: var(--ink-100);
   border-radius: var(--radius-md);
   position: relative;
@@ -1626,6 +1667,26 @@ section {
   padding: 6px 12px;
   border: 1px solid var(--ink-400);
   border-radius: 999px;
+  animation: tag-bezel 4s var(--ease-out) infinite;
+  transition: transform 0.3s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.discipline-tag:nth-child(2) { animation-delay: 0.5s; }
+.discipline-tag:nth-child(3) { animation-delay: 1s; }
+.discipline-tag:nth-child(4) { animation-delay: 1.5s; }
+.discipline-tag:nth-child(5) { animation-delay: 2s; }
+.discipline-tag:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass-500);
+  color: var(--bone-050);
+}
+
+@keyframes tag-bezel {
+  0%, 100% { border-color: var(--ink-400); }
+  50% { border-color: var(--brass-700); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discipline-tag { animation: none; }
 }
 
 @media (max-width: 900px) {
@@ -1637,6 +1698,10 @@ section {
     display: none;
   }
   .discipline-name { font-size: 36px; }
+  .discipline-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 /* Experience / Why join */
@@ -1680,11 +1745,25 @@ section {
   opacity: 1;
 }
 
-.exp-card-tables { grid-column: span 5; grid-row: span 2; min-height: 380px; }
+.exp-card-tables { grid-column: span 5; grid-row: span 2; aspect-ratio: 944 / 1104; min-height: 0; align-self: center; }
 .exp-card-cloth { grid-column: span 4; min-height: 180px; }
-.exp-card-lounge { grid-column: span 3; min-height: 180px; }
-.exp-card-snacks { grid-column: span 3; min-height: 180px; }
-.exp-card-trial { grid-column: span 4; min-height: 180px; background: linear-gradient(135deg, var(--felt-700), var(--felt-900)); border-color: var(--felt-500); }
+.exp-card-clubhouse { grid-column: span 3; min-height: 180px; }
+.exp-card-league { grid-column: span 3; min-height: 180px; }
+.exp-card-training { grid-column: span 4; min-height: 180px; background: linear-gradient(135deg, var(--felt-700), var(--felt-900)); border-color: var(--felt-500); }
+
+.coach-name {
+  color: var(--brass-300);
+  font-weight: 600;
+  white-space: nowrap;
+  background-image: linear-gradient(var(--brass-500), var(--brass-500));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.4s var(--ease-out);
+}
+.exp-card-training:hover .coach-name {
+  background-size: 100% 1px;
+}
 
 .exp-card-num {
   font-family: var(--font-display);
@@ -1745,7 +1824,7 @@ section {
 
 @media (max-width: 900px) {
   .experience-grid { grid-template-columns: 1fr; }
-  .exp-card-tables, .exp-card-cloth, .exp-card-lounge, .exp-card-snacks, .exp-card-trial {
+  .exp-card-tables, .exp-card-cloth, .exp-card-clubhouse, .exp-card-league, .exp-card-training {
     grid-column: span 1;
   }
 }
@@ -2744,6 +2823,55 @@ section {
   transition: color 0.3s;
 }
 .footer-col a:hover { color: var(--brass-500); }
+
+.footer-col h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass-500);
+  margin-bottom: 20px;
+}
+
+.footer-address-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.footer-map-card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ink-300);
+}
+.footer-map-card iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.footer-follow-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.footer-cuescore-link,
+.footer-follow-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--bone-200);
+  opacity: 0.85;
+  transition: opacity 0.3s, color 0.3s;
+}
+.footer-cuescore-link:hover,
+.footer-follow-link:hover { opacity: 1; color: var(--brass-500); }
+.footer-youtube-link:hover { color: inherit; }
 
 .footer-bottom {
   display: flex;

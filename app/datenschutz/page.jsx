@@ -138,7 +138,7 @@ export default function DatenschutzPage() {
                   <P>
                     Diese Website enthält Links zu externen Websites, u.&nbsp;a. zu <A href="https://cuescore.com">cuescore.com</A>.
                     Für den Inhalt und die Datenschutzpraktiken dieser externen Seiten sind ausschließlich deren Betreiber verantwortlich.
-                    Beim Anklicken eines Links verlässt du unsere Website — die Datenschutzerklärung des jeweiligen Anbieters gilt.
+                    Beim Anklicken eines Links verlässt du unsere Website. Es gilt dann die Datenschutzerklärung des jeweiligen Anbieters.
                   </P>
                 </Section>
 

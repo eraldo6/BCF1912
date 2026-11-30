@@ -5,6 +5,7 @@ import ReactDOM from "react-dom";
 import { useTranslation } from "./translation-context";
 import { ObfuscatedEmail } from "./obfuscated-email";
 import { Arrow, ArrowOut, PoolTableHero, ScrollCue } from "./visuals";
+import { TablePlanTable } from "./table-plan/TablePlan";
 import DOMPurify from "dompurify";
 
 /* Sections — broken down for maintainability */
@@ -353,7 +354,7 @@ const getDisciplines = (t, lang) => [
 
 export const Disciplines = () => {
   const { t, lang } = useTranslation();
-  const [open, setOpen] = React.useState(0);
+  const [open, setOpen] = React.useState([0, 1, 2]);
   const DISCIPLINES = getDisciplines(t, lang);
   return (
     <section className="section disciplines felt-texture" id="disciplines">
@@ -376,8 +377,8 @@ export const Disciplines = () => {
           {DISCIPLINES.map((d, i) => (
             <div
               key={d.num}
-              className={`discipline-row ${open === i ? "open" : ""}`}
-              onClick={() => setOpen(open === i ? -1 : i)}
+              className={`discipline-row ${open.includes(i) ? "open" : ""}`}
+              onClick={() => setOpen(open.includes(i) ? open.filter(idx => idx !== i) : [...open, i])}
             >
               <div className="discipline-num">— {d.num}</div>
               <div className="discipline-name">
@@ -395,7 +396,7 @@ export const Disciplines = () => {
                 </div>
               </div>
               <div className="discipline-arrow">
-                {open === i ? "−" : "+"}
+                {open.includes(i) ? "−" : "+"}
               </div>
 
               <div className="discipline-detail">
@@ -450,6 +451,7 @@ export const Experience = () => {
               width: "100%",
               height: "100%",
               objectFit: "cover",
+              display: "block",
             }}
           />
         </div>
@@ -464,42 +466,51 @@ export const Experience = () => {
               </p>
             </div>
             <div style={{
-              width: 60, height: 60, borderRadius: "50%",
-              background: "var(--felt-500)",
-              border: "1px solid var(--felt-300)",
+              width: 60, height: 60,
               flexShrink: 0,
-              backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
-              backgroundSize: "3px 3px",
-              boxShadow: "inset 0 0 40px rgba(0,0,0,0.4)",
-            }} />
+              color: "var(--felt-300)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}>
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <rect x="4" y="9" width="40" height="30" rx="4" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="14" width="30" height="20" rx="2" stroke="currentColor" strokeWidth="1" opacity="0.5" />
+                <circle cx="6.5" cy="11.5" r="1.6" fill="currentColor" />
+                <circle cx="41.5" cy="11.5" r="1.6" fill="currentColor" />
+                <circle cx="6.5" cy="36.5" r="1.6" fill="currentColor" />
+                <circle cx="41.5" cy="36.5" r="1.6" fill="currentColor" />
+                <circle cx="24" cy="10" r="1.3" fill="currentColor" />
+                <circle cx="24" cy="38" r="1.3" fill="currentColor" />
+              </svg>
+            </div>
           </div>
         </div>
 
-        <div className="exp-card exp-card-lounge">
+        <div className="exp-card exp-card-clubhouse">
           <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
             <path d="M3 18h18M5 18V8a2 2 0 012-2h10a2 2 0 012 2v10M9 18v-6h6v6" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          <h3>{t("experience.lounge.title")}</h3>
-          <p>{t("experience.lounge.desc")}</p>
+          <h3 dangerouslySetInnerHTML={{ __html: t("experience.clubhouse.title") }} />
+          <p>{t("experience.clubhouse.desc")}</p>
         </div>
 
-        <div className="exp-card exp-card-trial">
-          <div className="eyebrow" style={{ marginBottom: 12, color: "var(--brass-300)" }}>{t("experience.trial.eyebrow")}</div>
-          <h3>{t("experience.trial.title")}</h3>
-          <p style={{ color: "var(--bone-200)" }}>
-            {t("experience.trial.desc")}
-          </p>
-          <a href="/mitgliedschaft" className="btn btn-brass" style={{ marginTop: 24, alignSelf: "flex-start", padding: "12px 20px", fontSize: 12 }}>
-            {t("experience.trial.reserve")} <Arrow size={12} />
-          </a>
-        </div>
-
-        <div className="exp-card exp-card-snacks">
+        <div className="exp-card exp-card-training">
+          <div className="eyebrow" style={{ marginBottom: 12, color: "var(--brass-300)" }}>{t("experience.training.eyebrow")}</div>
           <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M6 3v6a4 4 0 008 0V3M10 13v8M7 21h6" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.7l.9-5.4L4.2 7.7l5.4-.8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
-          <h3>{t("experience.snacks.title")}</h3>
-          <p>{t("experience.snacks.desc")}</p>
+          <h3>{t("experience.training.title")}</h3>
+          <p style={{ color: "var(--bone-200)" }} dangerouslySetInnerHTML={{ __html: t("experience.training.desc") }} />
+        </div>
+
+        <div className="exp-card exp-card-league">
+          <div className="eyebrow" style={{ marginBottom: 12 }}>{t("experience.league.eyebrow")}</div>
+          <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h2a2 2 0 01-2 4M7 5H5a2 2 0 002 4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+          <h3>{t("experience.league.title")}</h3>
+          <p>{t("experience.league.desc")}</p>
         </div>
       </div>
     </div>
@@ -519,7 +530,6 @@ const getPlans = (t) => [
       t("membership.regular.feat1"),
       t("membership.regular.feat2"),
       t("membership.regular.feat3"),
-      t("membership.regular.feat4"),
       t("membership.regular.feat5"),
     ],
     cta: t("membership.regular.cta"),
@@ -537,7 +547,6 @@ const getPlans = (t) => [
       t("membership.student.feat1"),
       t("membership.student.feat2"),
       t("membership.student.feat3"),
-      t("membership.student.feat4"),
       t("membership.student.feat5"),
     ],
     cta: t("membership.student.cta"),
@@ -555,14 +564,13 @@ const getPlans = (t) => [
       t("membership.junior.feat1"),
       t("membership.junior.feat2"),
       t("membership.junior.feat3"),
-      t("membership.junior.feat4"),
       t("membership.junior.feat5"),
     ],
     cta: t("membership.junior.cta"),
     subject: "Mitgliedschaft%20Sch%C3%BCler%20Anfrage%20%7C%20BC%20Frankfurt%201912%20e.V.",
     featured: false,
   },
-];
+].sort((a, b) => Number(a.price) - Number(b.price));
 
 export const Membership = () => {
   const { t } = useTranslation();
@@ -1436,7 +1444,7 @@ export const UpcomingEventsSection = ({ veranstaltungen = [] }) => {
         )}
 
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <a href="/spiele" className="btn btn-brass" style={{ padding: "12px 28px", fontSize: 13 }}>
+          <a href="/spiele?view=calendar" className="btn btn-brass" style={{ padding: "12px 28px", fontSize: 13 }}>
             {t("cal.allMatches")} →
           </a>
         </div>
@@ -1467,13 +1475,203 @@ function buildCalendarDays(year, month) {
 //   { dateKey: "2026-09-22", titel: "Mitgliederversammlung Herbst 2026", kategorie: "Mitgliederversammlung", spielart: null, termin: "2026-09-22T19:00", termin_ende: "2026-09-22T21:00", ganztaegig: false },
 // ];
 
-export const CalendarSection = ({ veranstaltungen = [] }) => {
+/* Competitive event categories that reserve tables (league + tournaments). */
+const COMP_KATEGORIE = new Set([
+  "Heimspiel", "Auswärtsspiel", "Internes Vereinsturnier", "Öffentliches Hausturnier",
+]);
+
+/* Floor-plan tables mapped to disciplines; grid placement mirrors the club layout.
+   orient: "h" wide table, "v" tall table. kind: "table" playable, "lounge" greyed non-playable.
+   group: coupled tables share one status (shared space blocks each other). */
+const DIAGRAM_TABLES = [
+  { id: "bk1", label: "Big Karambol 1", kind: "table", type: "karambol", pockets: false, orient: "h", col: "1 / 3", row: "1 / 2" },
+  { id: "p1",  label: "Pool 1",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "3 / 4", row: "1 / 2" },
+  { id: "p2",  label: "Pool 2",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "4 / 5", row: "1 / 2" },
+  { id: "bk2", label: "Big Karambol 2", kind: "table", type: "karambol", pockets: false, orient: "h", col: "1 / 3", row: "2 / 3" },
+  { id: "sn1", label: "Snooker 1",      kind: "table", type: "snooker",  pockets: true,  orient: "h", col: "3 / 5", row: "2 / 3" },
+  { id: "sk1", label: "Small Karambol 1", kind: "table", type: "karambol", pockets: false, orient: "v", col: "1 / 2", row: "3 / 4" },
+  { id: "sk2", label: "Small Karambol 2", kind: "table", type: "karambol", pockets: false, orient: "v", col: "2 / 3", row: "3 / 4" },
+  { id: "p3",  label: "Pool 3",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "3 / 4", row: "3 / 4" },
+  { id: "p4",  label: "Pool 4",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "4 / 5", row: "3 / 4" },
+  { id: "sn2", label: "Snooker 2",      kind: "table", type: "snooker",  pockets: true,  orient: "h", col: "1 / 3", row: "4 / 5" },
+  { id: "lng", label: "Lounge",         kind: "lounge", orient: "h", col: "3 / 5", row: "4 / 5" },
+];
+
+/* Disciplines that reserve a table (and coupled tables that share its space), plus
+   proximity rules. Each contribution: { src: discipline, cap?: "yellow" }. A table's status
+   is the worst of its contributions. cap:"yellow" never exceeds yellow (a soft block)
+   unless the table has its own full-strength game pushing it to red. */
+const TABLE_RULES = {
+  bk1: [{ src: "Karambol GB" }],
+  bk2: [{ src: "Karambol GB" }, { src: "Karambol KB" }],
+  sk1: [{ src: "Karambol KB" }, { src: "Snooker" }, { src: "Karambol GB" }],
+  sk2: [{ src: "Karambol KB" }, { src: "Snooker" }, { src: "Karambol GB" }],
+  sn1: [{ src: "Snooker" }, { src: "Pool" }, { src: "Karambol GB", cap: "yellow" }],
+  sn2: [{ src: "Snooker" }, { src: "Karambol KB" }],
+  p1:  [{ src: "Pool" }, { src: "Snooker" }, { src: "Karambol GB", cap: "yellow" }],
+  p2:  [{ src: "Pool" }, { src: "Snooker" }],
+  p3:  [{ src: "Pool" }, { src: "Snooker" }, { src: "Karambol KB" }, { src: "Karambol GB", cap: "yellow" }],
+  p4:  [{ src: "Pool" }, { src: "Snooker" }],
+};
+
+const OPEN_HOUR = 0;
+const CLOSE_HOUR = 23.5;
+
+const STATUS_RANK = { green: 0, yellow: 1, red: 2 };
+const worseStatus = (a, b) => (STATUS_RANK[a] >= STATUS_RANK[b] ? a : b);
+const capStatus = (status, cap) => (cap ? (STATUS_RANK[status] > STATUS_RANK[cap] ? cap : status) : status);
+
+/* Status for a single discipline on the selected day + hour.
+   red = during the game band (start to end), yellow = 1h pre-game buffer, green = free. */
+const statusForDiscipline = (disc, dayEvents, selectedMs) => {
+  let status = "green";
+  for (const ev of dayEvents) {
+    if (!COMP_KATEGORIE.has(ev.kategorie)) continue;
+    if (ev.spielart !== disc) continue;
+    if (!ev.termin) continue;
+    const start = new Date(ev.termin).getTime();
+    const end = ev.termin_ende
+      ? new Date(ev.termin_ende).getTime()
+      : start + (Number(ev.dauer_stunden) || 2) * 3600e3;
+    const bufferFrom = start - 1 * 3600e3;
+    if (selectedMs >= start && selectedMs <= end) return "red";
+    if (selectedMs >= bufferFrom && selectedMs < start) status = "yellow";
+  }
+  return status;
+};
+
+export const TablesDiagram = ({ veranstaltungen = [], selectedDate = null }) => {
+  const { lang } = useTranslation();
+  const baseDay = React.useMemo(() => {
+    const d = selectedDate ? new Date(selectedDate) : new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }, [selectedDate]);
+  const dayKey = `${baseDay.getFullYear()}-${String(baseDay.getMonth()+1).padStart(2,"0")}-${String(baseDay.getDate()).padStart(2,"0")}`;
+  const dayEvents = React.useMemo(
+    () => veranstaltungen.filter(e => e.dateKey === dayKey),
+    [veranstaltungen, dayKey]
+  );
+
+  const [slotMin, setSlotMin] = React.useState(() => {
+    const now = new Date();
+    let m = now.getHours() * 60 + (now.getMinutes() >= 30 ? 30 : 0);
+    m = Math.round(m / 30) * 30;
+    return Math.min(Math.max(m, OPEN_HOUR * 60), CLOSE_HOUR * 60);
+  });
+
+  const overallAtMs = React.useCallback((ms) => {
+    const disc = {};
+    for (const d of ["Pool", "Snooker", "Karambol GB", "Karambol KB"]) {
+      disc[d] = statusForDiscipline(d, dayEvents, ms);
+    }
+    let worst = "green";
+    for (const rules of Object.values(TABLE_RULES)) {
+      const st = rules.reduce((acc, r) => worseStatus(acc, capStatus(disc[r.src], r.cap)), "green");
+      worst = worseStatus(worst, st);
+    }
+    return { disc, worst };
+  }, [dayEvents]);
+
+  const selectedMs = baseDay.getTime() + slotMin * 60e3;
+  const tableStatus = React.useMemo(() => {
+    const { disc } = overallAtMs(selectedMs);
+    const out = {};
+    for (const [id, rules] of Object.entries(TABLE_RULES)) {
+      out[id] = rules.reduce((acc, r) => worseStatus(acc, capStatus(disc[r.src], r.cap)), "green");
+    }
+    return out;
+  }, [overallAtMs, selectedMs]);
+  const overallStatus = Object.values(tableStatus).reduce((acc, s) => worseStatus(acc, s), "green");
+  const dateLabel = baseDay.toLocaleDateString(lang === "DE" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const slotOptions = Array.from({ length: (CLOSE_HOUR - OPEN_HOUR) * 2 + 1 }, (_, i) => OPEN_HOUR * 60 + i * 30);
+  const fmtSlot = (m) => `${String(Math.floor(m / 60) % 24).padStart(2,"0")}:${String(m % 60).padStart(2,"0")}`;
+  const STATUS_DOT = { green: "🟢", yellow: "🟡", red: "🔴" };
+  const slotLabel = (m) => `${STATUS_DOT[overallAtMs(baseDay.getTime() + m * 60e3).worst]}  ${fmtSlot(m)}`;
+  const statusBorder = { green: "#1f7a46", yellow: "#b5922a", red: "#b23b3b" }[overallStatus];
+
+  const legend = lang === "DE"
+    ? [["#1f7a46","Frei"],["#b5922a","Reserviert bald"],["#b23b3b","Ligaspiel"]]
+    : [["#1f7a46","Free"],["#b5922a","Reserved soon"],["#b23b3b","League game"]];
+
+  return (
+    <div style={{ marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--ink-300)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
+        <div>
+          <div className="section-eyebrow-row">
+            <span className="section-divider" />
+            <span className="eyebrow">{lang === "DE" ? "Tischbelegung" : "Table availability"}</span>
+          </div>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 400, color: "var(--bone-100)", marginTop: 12 }}>
+            {lang === "DE" ? "Welche Tische sind frei?" : "Which tables are free?"}
+          </h3>
+          <p style={{ marginTop: 8, fontSize: 14, color: "var(--bone-400)", fontFamily: "var(--font-display)" }}>
+            {dateLabel}
+          </p>
+        </div>
+
+        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--bone-500)" }}>
+            {lang === "DE" ? "Uhrzeit" : "Time"}
+          </span>
+          <select
+            value={slotMin}
+            onChange={e => setSlotMin(Number(e.target.value))}
+            className="tables-hour-select"
+            style={{ borderColor: statusBorder, boxShadow: `0 0 0 1px ${statusBorder}` }}
+            aria-label={lang === "DE" ? "Uhrzeit wählen" : "Select time"}
+          >
+            {slotOptions.map(m => (
+              <option key={m} value={m}>{slotLabel(m)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
+      <div style={{
+        width: "100%",
+        maxWidth: 560,
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateRows: "repeat(4, 1fr)",
+        gap: 26,
+        aspectRatio: "4 / 4.6",
+        padding: 22,
+        background: "linear-gradient(160deg, #2a2320, #18120f)",
+        border: "1px solid var(--ink-300)",
+        borderRadius: 14,
+      }}>
+        {DIAGRAM_TABLES.map(tbl => {
+          const status = tbl.kind === "lounge" ? "lounge" : (tableStatus[tbl.id] ?? "green");
+          return (
+            <div key={tbl.id} style={{ gridColumn: tbl.col, gridRow: tbl.row, minWidth: 0, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <TablePlanTable label={tbl.label} status={status} orient={tbl.orient} kind={tbl.kind} type={tbl.type} pockets={tbl.pockets} />
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
+        {legend.map(([color, label]) => (
+          <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--bone-400)" }}>
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: color, flexShrink: 0 }} />
+            {label}
+          </span>
+        ))}
+      </div>
+      </div>
+    </div>
+  );
+};
+
+export const CalendarSection = ({ veranstaltungen = [], fullWidth = false, onSelect = null, rightPanel = null }) => {
   const { t, lang } = useTranslation();
   const events = veranstaltungen;
   const [current, setCurrent] = React.useState(() => {
     const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [selected, setSelected] = React.useState(null);
+  React.useEffect(() => { if (onSelect) onSelect(selected); }, [selected, onSelect]);
   const today = new Date();
   const year = current.getFullYear();
   const month = current.getMonth();
@@ -1559,7 +1757,7 @@ export const CalendarSection = ({ veranstaltungen = [] }) => {
   }, [selectedKey]);
 
   return (
-  <section className="section" id="kalender" style={{ background: "linear-gradient(to bottom, var(--ink-050) 0%, transparent 120px), radial-gradient(ellipse at 15% -10%, color-mix(in srgb, var(--felt-700) 70%, transparent) 0%, var(--ink-050) 55%, var(--ink-000) 100%)" }}>
+  <section className="section" id="kalender" style={{ ...(fullWidth ? { paddingTop: 24, paddingBottom: 40 } : {}), background: "linear-gradient(to bottom, var(--ink-050) 0%, transparent 120px), radial-gradient(ellipse at 15% -10%, color-mix(in srgb, var(--felt-700) 70%, transparent) 0%, var(--ink-050) 55%, var(--ink-000) 100%)" }}>
     <div className="container">
       <div style={{ marginBottom: 40 }}>
         <div className="section-eyebrow-row">
@@ -1571,8 +1769,8 @@ export const CalendarSection = ({ veranstaltungen = [] }) => {
         <p style={{ marginTop: 12, fontSize: 15, color: "var(--bone-400)", fontFamily: "var(--font-display)" }}>{t("cal.lede")}</p>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "stretch" }}>
-      <div className="cal-grid-col" style={{ flex: "0 0 840px", maxWidth: 840 }}>
+      <div className={rightPanel ? "cal-split" : ""} style={{ display: "flex", justifyContent: "center", alignItems: rightPanel ? "flex-start" : "stretch", gap: rightPanel ? 32 : 0 }}>
+      <div className="cal-grid-col" style={rightPanel ? { flex: "1 1 0", minWidth: 0 } : fullWidth ? { flex: "1 1 auto", minWidth: 0, maxWidth: selected ? 840 : 980 } : { flex: "0 0 840px", maxWidth: 840 }}>
         {/* Month nav */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: isMobile ? 12 : 24, padding: isMobile ? "10px 16px" : "16px 24px", background: "var(--ink-100)", borderRadius: isMobile ? 20 : 12, border: "1px solid var(--ink-300)" }}>
           <button onClick={() => setCurrent(new Date(year, month - 1, 1))}
@@ -1629,7 +1827,7 @@ export const CalendarSection = ({ veranstaltungen = [] }) => {
               </div>
             );
             return (
-              <div key={i} onClick={() => setSelected(s => s === date.toDateString() ? null : date.toDateString())} style={{ aspectRatio: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 5, padding: "8px 4px 5px", background: "var(--ink-100)", border: isSelected ? "2px solid var(--brass-500)" : isToday ? "2px solid var(--bone-300)" : "1px solid var(--ink-300)", borderRadius: 8, color: isSelected ? "var(--brass-500)" : isToday ? "var(--bone-100)" : "var(--bone-300)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: isToday || isSelected ? 700 : 400, opacity: isPast && !isSelected ? 0.25 : 1, cursor: "pointer", overflow: "hidden" }}>
+              <div key={i} onClick={() => setSelected(s => s === date.toDateString() ? null : date.toDateString())} style={{ ...(fullWidth ? { height: "min(104px, calc((100vh - 300px) / 6))" } : { aspectRatio: "1" }), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 5, padding: "8px 4px 5px", background: "var(--ink-100)", border: isSelected ? "2px solid var(--brass-500)" : isToday ? "2px solid var(--bone-300)" : "1px solid var(--ink-300)", borderRadius: 8, color: isSelected ? "var(--brass-500)" : isToday ? "var(--bone-100)" : "var(--bone-300)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: isToday || isSelected ? 700 : 400, opacity: isPast && !isSelected ? 0.25 : 1, cursor: "pointer", overflow: "hidden" }}>
                 <span>{date.getDate()}</span>
                 {cellEvents.length > 0 && (
                   <div style={{ display: "flex", flexDirection: "column", gap: 2, width: "100%", overflow: "hidden" }}>
@@ -1656,7 +1854,14 @@ export const CalendarSection = ({ veranstaltungen = [] }) => {
 
       </div>
 
+      {rightPanel && (
+        <div className="cal-rightpanel" style={{ flex: "1 1 0", minWidth: 0 }}>
+          {rightPanel}
+        </div>
+      )}
+
       {/* Events sidebar — desktop only */}
+      {!rightPanel && (
       <div className="cal-sidebar-desktop" style={{ flex: "0 0 auto", width: selected ? 372 : 0, overflow: "hidden", opacity: selected ? 1 : 0, position: "relative", transition: "width 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease" }}>
       <div ref={scrollRef} onScroll={handleSidebarScroll} className="no-scrollbar" style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: 340, display: "flex", flexDirection: "column", gap: 12, padding: "12px 0", boxSizing: "border-box", opacity: contentVisible ? 1 : 0, transition: "opacity 0.18s ease", overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none", msOverflowStyle: "none", maskImage: `linear-gradient(to bottom, ${scrollEdge.top ? "black 0px" : "transparent 0px, black 20px"}, ${scrollEdge.bottom ? "black 100%" : "black calc(100% - 20px), transparent 100%"})`, WebkitMaskImage: `linear-gradient(to bottom, ${scrollEdge.top ? "black 0px" : "transparent 0px, black 20px"}, ${scrollEdge.bottom ? "black 100%" : "black calc(100% - 20px), transparent 100%"})` }}>
         {displayNoEvents && (
@@ -1782,6 +1987,7 @@ export const CalendarSection = ({ veranstaltungen = [] }) => {
         })}
       </div>
       </div>
+      )}
 
       </div>
 
@@ -2085,6 +2291,43 @@ export const Footer = () => {
           </div>
           */}
         </div>
+        <div className="footer-col footer-address">
+          <h4>{t("footer.address.title")}</h4>
+          <a href="https://www.google.com/maps/place/Borsigallee+45,+60388+Frankfurt+am+Main" target="_blank" rel="noopener" className="footer-address-link">
+            <span className="footer-map-card">
+              <iframe
+                src="https://www.google.com/maps?q=Borsigallee+45+Frankfurt&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0, pointerEvents: "none", filter: "invert(0.92) hue-rotate(180deg) saturate(0.6) contrast(0.95)" }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="BC Frankfurt 1912 location"
+                tabIndex={-1}
+              />
+            </span>
+            <span>{t("contact.address.line1")}</span>
+            <span>{t("contact.address.line2")}</span>
+            <span>{t("contact.address.line3")}</span>
+          </a>
+        </div>
+
+        <div className="footer-col footer-cuescore">
+          <h4>{t("footer.follow.title")}</h4>
+          <div className="footer-follow-links">
+            <a href="https://cuescore.com/bcfrankfurt1912" target="_blank" rel="noopener" aria-label="CueScore" className="footer-cuescore-link">
+              <img src="/images/cuescore-logo-white.svg" alt="CueScore" style={{ width: 108, height: "auto", display: "block" }} />
+            </a>
+            <a href="https://www.youtube.com/@BCFrankfurt-Masters" target="_blank" rel="noopener" aria-label="YouTube" className="footer-follow-link footer-youtube-link">
+              <svg viewBox="0 0 120 22" role="img" aria-hidden="true" style={{ width: 108, height: "auto", display: "block" }}>
+                <rect x="0" y="2" width="30" height="20" rx="5" fill="#FF0000" />
+                <path d="M12 7.2v9.6l8-4.8-8-4.8z" fill="#fff" />
+                <text x="36" y="18" fill="#fff" style={{ fontFamily: "var(--font-sans, sans-serif)", fontSize: 19, fontWeight: 700, letterSpacing: "-0.03em" }}>YouTube</text>
+              </svg>
+            </a>
+          </div>
+        </div>
+
         <div className="footer-col footer-nav">
           <ul>
             {[["#news","News"],["#kalender",t("nav.games")],["#about",t("nav.disciplines")],["#experience",t("nav.experience")],["#contact",t("nav.visit")]].map(([anchor, label]) => {

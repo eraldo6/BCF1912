@@ -1,16 +1,17 @@
 "use client";
 
 import React from "react";
-import { Nav, Footer, CalendarSection } from "../../components/sections";
+import { Nav, Footer, CalendarSection, TablesDiagram } from "../../components/sections";
 import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import { Segmented } from "./segmented";
-import { SpieleListView } from "./spiele-list-view";
+import { SpieleListView, DISCIPLINE_COLOR, disciplineGroup } from "./spiele-list-view";
 
 export default function SpieleContent({ veranstaltungen, standings }) {
   const [lang, setLang] = React.useState("DE");
-  const [viewMode, setViewMode] = React.useState("list");
+  const [viewMode, setViewMode] = React.useState("calendar");
   const [disciplineFilter, setDisciplineFilter] = React.useState("all");
+  const [calSelected, setCalSelected] = React.useState(null);
 
   React.useEffect(() => {
     const saved = localStorage.getItem("bcf_lang");
@@ -45,9 +46,14 @@ export default function SpieleContent({ veranstaltungen, standings }) {
 
   const t = (key) => TRANSLATIONS[lang]?.[key] || key;
 
+  const calFiltered = React.useMemo(() => {
+    if (disciplineFilter === "all") return veranstaltungen;
+    return veranstaltungen.filter(v => disciplineGroup(v.spielart) === disciplineFilter);
+  }, [veranstaltungen, disciplineFilter]);
+
   const viewItems = [
-    { value: "list", label: t("spiele.view.list") },
     { value: "calendar", label: t("spiele.view.calendar") },
+    { value: "list", label: t("spiele.view.list") },
   ];
 
   return (
@@ -125,8 +131,26 @@ export default function SpieleContent({ veranstaltungen, standings }) {
                 lang={lang}
               />
             ) : (
-              <div style={{ margin: "0 -24px" }}>
-                <CalendarSection veranstaltungen={veranstaltungen} />
+              <div>
+                <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: 32 }}>
+                  <Segmented
+                    items={[
+                      { value: "all", label: t("spiele.filter.all") },
+                      { value: "Pool", label: t("spiele.filter.pool"), accentColor: DISCIPLINE_COLOR.Pool },
+                      { value: "Snooker", label: t("spiele.filter.snooker"), accentColor: DISCIPLINE_COLOR.Snooker },
+                      { value: "Karambol", label: t("spiele.filter.karambol"), accentColor: DISCIPLINE_COLOR["Karambol GB"] },
+                    ]}
+                    value={disciplineFilter}
+                    onChange={setDisciplineFilter}
+                    ariaLabel="Discipline filter"
+                  />
+                </div>
+                <CalendarSection
+                  veranstaltungen={calFiltered}
+                  fullWidth
+                  onSelect={setCalSelected}
+                />
+                <TablesDiagram veranstaltungen={calFiltered} selectedDate={calSelected} />
               </div>
             )}
           </div>

@@ -5,7 +5,7 @@ import { Segmented } from "./segmented";
 import { StandingsPanel } from "./standings-panel";
 
 /* Discipline colors match those used throughout CalendarSection. */
-const DISCIPLINE_COLOR = {
+export const DISCIPLINE_COLOR = {
   Pool: "#6fa3e0",
   Snooker: "#6dc98a",
   "Karambol GB": "#e08080",
@@ -23,7 +23,7 @@ function isBcf(teamName) {
   return typeof teamName === "string" && /frankfurt\s*1912/i.test(teamName);
 }
 
-function disciplineGroup(spielart) {
+export function disciplineGroup(spielart) {
   if (!spielart) return null;
   if (spielart.startsWith("Karambol")) return "Karambol";
   return spielart;

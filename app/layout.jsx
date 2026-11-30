@@ -27,9 +27,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "BC Frankfurt 1912 — Frankfurt's Home of Billard Since 1912",
+  title: "BC Frankfurt 1912 · Frankfurt's Home of Billard Since 1912",
   description:
-    "Billard Club Frankfurt 1912 e.V. — Karambol, Pool and Snooker. One of Germany's oldest billiard clubs. Borsigallee 45, Frankfurt am Main.",
+    "Billard Club Frankfurt 1912 e.V. Karambol, Pool and Snooker. One of Germany's oldest billiard clubs. Borsigallee 45, Frankfurt am Main.",
   icons: {
     icon: "https://bcfrankfurt.de/wp-content/uploads/2018/02/BCF-Wappen_qu-200x200.png",
   },

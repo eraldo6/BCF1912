@@ -9,6 +9,7 @@ import {
   Hero,
   Marquee,
   ClubSection,
+  Disciplines,
   Experience,
   Gallery,
   Membership,
@@ -105,7 +106,7 @@ export const AppContent = ({ galleryImages = [], newsItems = [], turniere = [], 
         <Marquee />
         <News items={newsItems} turniere={turniere} />
         <UpcomingEventsSection veranstaltungen={veranstaltungen} />
-        <ClubSection images={galleryImages} hideGallery />
+        <Disciplines />
         <Experience />
         <Gallery images={galleryImages} />
         <Contact />
