@@ -6,16 +6,15 @@ import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import { Segmented } from "./segmented";
 import { SpieleListView, DISCIPLINE_COLOR, disciplineGroup } from "./spiele-list-view";
+import { usePersistedLang } from "../../lib/use-persisted-lang";
 
 export default function SpieleContent({ veranstaltungen, standings }) {
-  const [lang, setLang] = React.useState("DE");
+  const [lang, setLang] = usePersistedLang();
   const [viewMode, setViewMode] = React.useState("calendar");
   const [disciplineFilter, setDisciplineFilter] = React.useState("all");
   const [calSelected, setCalSelected] = React.useState(null);
 
   React.useEffect(() => {
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
     const r = document.documentElement;
     r.style.setProperty("--brass-500", "oklch(0.78 0.13 220)");
     r.style.setProperty("--brass-700", "oklch(0.62 0.11 218)");
@@ -23,10 +22,6 @@ export default function SpieleContent({ veranstaltungen, standings }) {
     r.style.setProperty("--brass-900", "oklch(0.42 0.08 215)");
   }, []);
 
-  /* Persist lang selection so the LangPicker in Nav keeps working. */
-  React.useEffect(() => {
-    localStorage.setItem("bcf_lang", lang);
-  }, [lang]);
 
   /* Read ?view= once on mount. Does not push URL updates on toggle. */
   React.useEffect(() => {

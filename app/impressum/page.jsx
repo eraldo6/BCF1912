@@ -5,6 +5,7 @@ import { ObfuscatedEmail } from "../../components/obfuscated-email";
 import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import React from "react";
+import { usePersistedLang } from "../../lib/use-persisted-lang";
 
 const VORSTAND_GESCHAEFTSFUEHREND = [
   { name: "Sydney Schindhelm",    rolle: "Präsident",              email: "1vorsitzender@bcfrankfurt.de" },
@@ -77,12 +78,8 @@ function ImpressumBlock({ label, children }) {
 }
 
 export default function ImpressumPage() {
-  const [lang, setLang] = React.useState("DE");
+  const [lang, setLang] = usePersistedLang();
 
-  React.useEffect(() => {
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
-  }, []);
 
   const t = (key) => TRANSLATIONS[lang]?.[key] || key;
 

@@ -57,7 +57,7 @@ export const Nav = () => {
         <ul className="nav-links">
           <li><a href={navLink("#news")} onClick={e => handleNavClick(e, "#news")}>News</a></li>
           <li><a href={navLink("#kalender")} onClick={e => handleNavClick(e, "#kalender")}>{t("nav.games")}</a></li>
-          <li><a href={navLink("#about")} onClick={e => handleNavClick(e, "#about")}>{t("nav.disciplines")}</a></li>
+          <li><a href={navLink("#disciplines")} onClick={e => handleNavClick(e, "#disciplines")}>{t("nav.disciplines")}</a></li>
           <li><a href={navLink("#experience")} onClick={e => handleNavClick(e, "#experience")}>{t("nav.experience")}</a></li>
           <li><a href={navLink("#contact")} onClick={e => handleNavClick(e, "#contact")}>{t("nav.visit")}</a></li>
         </ul>
@@ -83,7 +83,7 @@ export const Nav = () => {
             <ul>
               <li><a href={navLink("#news")} onClick={e => handleNavClick(e, "#news")}>News</a></li>
               <li><a href={navLink("#kalender")} onClick={e => handleNavClick(e, "#kalender")}>{t("nav.games")}</a></li>
-              <li><a href={navLink("#about")} onClick={e => handleNavClick(e, "#about")}>{t("nav.disciplines")}</a></li>
+              <li><a href={navLink("#disciplines")} onClick={e => handleNavClick(e, "#disciplines")}>{t("nav.disciplines")}</a></li>
               <li><a href={navLink("#experience")} onClick={e => handleNavClick(e, "#experience")}>{t("nav.experience")}</a></li>
               <li><a href={navLink("#contact")} onClick={e => handleNavClick(e, "#contact")}>{t("nav.visit")}</a></li>
               <li className="nav-mobile-member"><a href="/mitgliedschaft" onClick={() => setMenuOpen(false)}>{t("nav.becomeMember")}</a></li>
@@ -365,7 +365,7 @@ export const Disciplines = () => {
         <div className="section-head reveal">
           <div>
             <div className="section-eyebrow-row">
-              <span className="section-num">02</span>
+              <span className="section-num">03</span>
               <span className="section-divider" />
               <span className="eyebrow">{t("disciplines.eyebrow")}</span>
             </div>
@@ -1296,7 +1296,7 @@ export const News = ({ items = [], turniere = [] }) => {
               });
             })()}
           </div>
-          <a href="/calendar" className="btn btn-ghost" style={{ marginTop: 20, padding: "9px 14px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 5, justifyContent: "center", whiteSpace: "nowrap" }}>
+          <a href="https://cuescore.com/bcfrankfurt1912/tournaments" target="_blank" rel="noopener" className="btn btn-ghost" style={{ marginTop: 20, padding: "9px 14px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 5, justifyContent: "center", whiteSpace: "nowrap" }}>
             {t("tournaments.allOnCuescore")} <ArrowOut size={11} />
           </a>
         </div>
@@ -1389,7 +1389,7 @@ function UpcomingRow({ ev, t, lang }) {
         color: "inherit",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 56 }}>
+      <div className="up-date" style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 56 }}>
         <span style={{ display: "inline-flex", alignItems: "baseline", gap: 5, fontFamily: "var(--font-mono)", color: "var(--bone-100)", lineHeight: "22px", whiteSpace: "nowrap" }}>
           <span style={{ fontSize: 18 }}>{dayNum}</span>
           <span style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>{monthShort}</span>
@@ -1399,7 +1399,7 @@ function UpcomingRow({ ev, t, lang }) {
         </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="up-badges" style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span
           className={KATEGORIE_ICON[ev.kategorie] ? "kat-icon" : undefined}
           data-tip={KATEGORIE_ICON[ev.kategorie] ? kategorieLabel : undefined}
@@ -1408,7 +1408,7 @@ function UpcomingRow({ ev, t, lang }) {
         >
           {KATEGORIE_ICON[ev.kategorie] ?? null}
         </span>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+        <div className="up-badge-stack" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
           {ev.spielart && (
             <span
               className="tc-badge"
@@ -1432,7 +1432,7 @@ function UpcomingRow({ ev, t, lang }) {
         </div>
       </div>
 
-      <div style={{ minWidth: 0 }}>
+      <div className="up-main" style={{ minWidth: 0 }}>
         {showTeams ? (
           <div className="match-teams" style={{ margin: 0, gap: 4 }}>
             <div className="match-team"><span className="team-name" style={{ fontWeight: 500 }}>{ev.heimmannschaft}</span></div>
@@ -1445,7 +1445,7 @@ function UpcomingRow({ ev, t, lang }) {
         )}
       </div>
 
-      <span className="tc-date" style={{ fontSize: 15, color: "var(--bone-100)", textAlign: "right" }}>{time}</span>
+      <span className="tc-date up-time" style={{ fontSize: 15, color: "var(--bone-100)", textAlign: "right" }}>{time}</span>
     </a>
   );
 }
@@ -1472,7 +1472,7 @@ export const UpcomingEventsSection = ({ veranstaltungen = [] }) => {
             {t("spiele.empty")}
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "auto 150px 1fr auto", columnGap: 20, rowGap: 10, marginBottom: 32 }}>
+          <div className="upcoming-list" style={{ display: "grid", gridTemplateColumns: "auto 150px 1fr auto", columnGap: 20, rowGap: 10, marginBottom: 32 }}>
             {items.map(ev => (
               <UpcomingRow key={ev.id} ev={ev} t={t} lang={lang} />
             ))}
@@ -2383,7 +2383,7 @@ export const Footer = () => {
 
         <div className="footer-col footer-nav">
           <ul>
-            {[["#news","News"],["#kalender",t("nav.games")],["#about",t("nav.disciplines")],["#experience",t("nav.experience")],["#contact",t("nav.visit")]].map(([anchor, label]) => {
+            {[["#news","News"],["#kalender",t("nav.games")],["#disciplines",t("nav.disciplines")],["#experience",t("nav.experience")],["#contact",t("nav.visit")]].map(([anchor, label]) => {
               return (
                 <li key={anchor}>
                   <a href={onHome ? anchor : `/${anchor}`} onClick={onHome ? e => { e.preventDefault(); document.querySelector(anchor)?.scrollIntoView({ behavior: "smooth" }); } : undefined}>

@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TRANSLATIONS } from "../lib/translations";
+import { usePersistedLang } from "../lib/use-persisted-lang";
 
 export default function Error({ error, reset }) {
-  const [lang, setLang] = useState("DE");
+  const [lang, setLang] = usePersistedLang();
 
   useEffect(() => {
     console.error(error);
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
   }, [error]);
 
   const t = (key) => TRANSLATIONS[lang]?.[key] || key;

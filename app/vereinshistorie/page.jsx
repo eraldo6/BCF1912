@@ -5,6 +5,7 @@ import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import { VEREINSGESCHICHTE, CHRONIK, CHRONIK_DECADES } from "../../lib/chronik";
 import React from "react";
+import { usePersistedLang } from "../../lib/use-persisted-lang";
 
 function DecadeCard({ entry, side }) {
   return (
@@ -56,11 +57,9 @@ function DecadeBody({ entry }) {
 }
 
 export default function VereinshistoriePage() {
-  const [lang, setLang] = React.useState("DE");
+  const [lang, setLang] = usePersistedLang();
 
   React.useEffect(() => {
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
     const r = document.documentElement;
     r.style.setProperty("--brass-500", "oklch(0.78 0.13 220)");
     r.style.setProperty("--brass-700", "oklch(0.62 0.11 218)");

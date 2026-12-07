@@ -2908,6 +2908,20 @@ section {
   .footer-bottom { flex-direction: column; gap: 16px; }
 }
 
+/* Footer Mobile: einspaltig – Marke, Links (2 Spalten), Adresse mit breiter Karte, Folge uns */
+@media (max-width: 640px) {
+  .footer { padding: 56px 0 32px; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-bottom: 48px; }
+  .footer-brand { order: 1; }
+  .footer-nav { order: 2; }
+  .footer-address { order: 3; }
+  .footer-cuescore { order: 4; }
+  .footer-brand h3 { font-size: 34px; margin-bottom: 14px; }
+  .footer-nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .footer-map-card { aspect-ratio: 16 / 9; }
+  .footer-follow-links { flex-direction: row; align-items: center; gap: 28px; }
+}
+
 /* Marquee */
 .marquee {
   overflow: hidden;
@@ -3269,10 +3283,23 @@ section {
   overflow: hidden;
   transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
 }
-.disc-card:hover,
 .disc-card.open {
   border-color: color-mix(in oklch, var(--brass-500) 45%, var(--ink-300));
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+/* Hover nur auf Geräten mit echter Maus: auf Touch bleibt :hover nach dem
+   Tippen hängen, dadurch leuchteten Karte und Button nach dem Zuklappen weiter. */
+@media (hover: hover) {
+  .disc-card:hover {
+    border-color: color-mix(in oklch, var(--brass-500) 45%, var(--ink-300));
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  }
+  .disc-card:hover .disc-card-img img { transform: scale(1.05); }
+  .disc-card .discipline-arrow:hover {
+    background: var(--brass-500);
+    border-color: var(--brass-500);
+    color: var(--ink-000);
+  }
 }
 .disc-card-head {
   display: grid;
@@ -3299,7 +3326,6 @@ section {
   inset: 0;
   background: linear-gradient(90deg, transparent 40%, var(--ink-100) 100%);
 }
-.disc-card:hover .disc-card-img img { transform: scale(1.05); }
 .disc-card-body {
   display: grid;
   grid-template-columns: minmax(180px, 0.9fr) 1.2fr 200px 210px;
@@ -3310,11 +3336,6 @@ section {
 .disc-card .discipline-name { font-size: 48px; line-height: 1; }
 .disc-card .discipline-name em { font-style: italic; }
 .disc-card .discipline-arrow { background: none; cursor: pointer; justify-self: end; }
-.disc-card .discipline-arrow:hover {
-  background: var(--brass-500);
-  border-color: var(--brass-500);
-  color: var(--ink-000);
-}
 .disc-card.open .discipline-arrow svg { transform: rotate(180deg); }
 
 .disc-card-detail {
@@ -3411,4 +3432,54 @@ section {
   .disc-card .discipline-name { font-size: 36px; }
   .disc-info { padding: 20px; }
   .disc-info-tiles { grid-template-columns: 1fr; }
+}
+
+/* Startseite "Nächste Termine": Mobile-Layout
+   Zeile 1: Datum + Wochentag, Kategorie-Symbol + Badges, Uhrzeit rechts
+   Zeile 2: Titel bzw. Mannschaften über volle Breite */
+@media (max-width: 640px) {
+  .upcoming-list { grid-template-columns: minmax(0, 1fr) !important; }
+  .upcoming-row {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas: "date badges time" "main main main";
+    column-gap: 14px !important;
+    row-gap: 10px;
+    padding: 14px 16px !important;
+  }
+  .upcoming-row .up-date { grid-area: date; flex-direction: row !important; align-items: baseline !important; gap: 10px; min-width: 0 !important; }
+  .upcoming-row .up-date > span:last-child { margin-top: 0 !important; }
+  .upcoming-row .up-time { grid-area: time; }
+  .upcoming-row .up-badges { grid-area: badges; min-width: 0; gap: 8px !important; }
+  .upcoming-row .up-badge-stack { flex: 0 1 auto !important; flex-direction: row !important; flex-wrap: wrap; }
+  .upcoming-row .up-main { grid-area: main; }
+}
+
+/* /spiele Liste: Mobile-Layout
+   Zeile 1: Disziplin- + Liga-Badge links, Uhrzeit rechts
+   Zeile 2: Kategorie-Symbol + Kategorie · Spieltag
+   Zeile 3: Mannschaften bzw. Titel über volle Breite */
+@media (max-width: 640px) {
+  .spiele-row {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas: "badges time" "kat kat" "main main";
+    column-gap: 12px !important;
+    row-gap: 12px !important;
+    padding: 14px 16px !important;
+  }
+  .spiele-row .sr-badges { grid-area: badges; flex-direction: row !important; align-items: center !important; flex-wrap: wrap; gap: 4px 8px !important; }
+  .spiele-row .sr-time { grid-area: time; }
+  .spiele-row .sr-kat { grid-area: kat; min-width: 0 !important; flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 4px 12px !important; }
+  .spiele-row .sr-main { grid-area: main; }
+  .spiele-row .sr-score-note { white-space: normal !important; line-height: 1.3; }
+  /* "Vergangen"-Tag nach unten rechts, damit er nicht über der Uhrzeit liegt */
+  .spiele-row .spiele-past-tag { top: auto !important; bottom: 10px; }
+  .spiele-row:has(.spiele-past-tag) { padding-bottom: 36px !important; }
+
+  .spiele-day-header { gap: 10px !important; }
+  .spiele-day-header .section-num { font-size: 19px !important; }
+  .spiele-row .sr-team { font-size: 14px !important; }
+  /* Normale Termine (keine Mannschaften): Titel linksbündig */
+  .spiele-row .sr-main:has(.sr-title) { justify-content: flex-start !important; text-align: left !important; }
+  .spiele-day-header .section-divider { min-width: 12px; }
+  .spiele-day-header .eyebrow { font-size: 11px !important; white-space: nowrap; }
 }

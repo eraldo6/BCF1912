@@ -5,6 +5,7 @@ import { ObfuscatedEmail } from "../../components/obfuscated-email";
 import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import React from "react";
+import { usePersistedLang } from "../../lib/use-persisted-lang";
 
 function Section({ label, children }) {
   return (
@@ -32,12 +33,8 @@ function A({ href, children }) {
 }
 
 export default function DatenschutzPage() {
-  const [lang, setLang] = React.useState("DE");
+  const [lang, setLang] = usePersistedLang();
 
-  React.useEffect(() => {
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
-  }, []);
 
   const t = (key) => TRANSLATIONS[lang]?.[key] || key;
 

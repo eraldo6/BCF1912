@@ -111,6 +111,7 @@ function Row({ ev, t, lang, past }) {
     >
       {past && (
         <span
+          className="spiele-past-tag"
           style={{
             position: "absolute",
             top: 10,
@@ -131,7 +132,7 @@ function Row({ ev, t, lang, past }) {
       )}
 
       {/* Col 1: discipline + staffel badges */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+      <div className="sr-badges" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
         {ev.spielart && (
           <span
             className="tc-badge"
@@ -159,7 +160,7 @@ function Row({ ev, t, lang, past }) {
       </div>
 
       {/* Col 2: matchday or kategorie */}
-      <div className="tc-discipline" style={{ minWidth: 130, color: "var(--bone-300)", fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+      <div className="tc-discipline sr-kat" style={{ minWidth: 130, color: "var(--bone-300)", fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {icon && (
             <span
@@ -183,10 +184,11 @@ function Row({ ev, t, lang, past }) {
       </div>
 
       {/* Col 3: teams or titel */}
-      <div style={{ minWidth: 0, display: "flex", justifyContent: "center", textAlign: "center" }}>
+      <div className="sr-main" style={{ minWidth: 0, display: "flex", justifyContent: "center", textAlign: "center" }}>
         {showTeams ? (
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", columnGap: 10, rowGap: 8, alignItems: "center", width: "100%" }}>
             <span
+              className="sr-team"
               style={{
                 textAlign: "right",
                 fontFamily: "var(--font-sans)",
@@ -199,6 +201,7 @@ function Row({ ev, t, lang, past }) {
             </span>
             <span style={{ textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.1em", color: "var(--bone-500)" }}>VS</span>
             <span
+              className="sr-team"
               style={{
                 textAlign: "left",
                 fontFamily: "var(--font-sans)",
@@ -215,7 +218,7 @@ function Row({ ev, t, lang, past }) {
                 <span style={{ justifySelf: "center", fontSize: 14, color: "var(--bone-500)" }}>:</span>
                 <span style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: 10 }}>
                   <span className="score-box">0</span>
-                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--bone-500)", whiteSpace: "nowrap" }}>
+                  <span className="sr-score-note" style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--bone-500)", whiteSpace: "nowrap" }}>
                     {t("spiele.scoreNote")}
                   </span>
                 </span>
@@ -223,14 +226,14 @@ function Row({ ev, t, lang, past }) {
             )}
           </div>
         ) : (
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 16, color: "var(--bone-100)", lineHeight: 1.3 }}>
+          <div className="sr-title" style={{ fontFamily: "var(--font-display)", fontSize: 16, color: "var(--bone-100)", lineHeight: 1.3 }}>
             {ev.titel}
           </div>
         )}
       </div>
 
       {/* Col 4: time */}
-      <span className="tc-date" style={{ fontSize: 15, color: "var(--bone-100)", textAlign: "right" }}>{time}</span>
+      <span className="tc-date sr-time" style={{ fontSize: 15, color: "var(--bone-100)", textAlign: "right" }}>{time}</span>
     </div>
   );
 }
@@ -256,7 +259,7 @@ function DayHeader({ dateKey, lang, t }) {
   const rel = useRelativeDayLabel(dateKey, t);
   return (
     <div
-      className="reveal"
+      className="reveal spiele-day-header"
       style={{
         display: "flex",
         alignItems: "baseline",

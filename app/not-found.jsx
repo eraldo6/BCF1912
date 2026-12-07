@@ -3,14 +3,11 @@
 import Link from "next/link";
 import React from "react";
 import { TRANSLATIONS } from "../lib/translations";
+import { usePersistedLang } from "../lib/use-persisted-lang";
 
 export default function NotFound() {
-  const [lang, setLang] = React.useState("DE");
+  const [lang, setLang] = usePersistedLang();
 
-  React.useEffect(() => {
-    const saved = localStorage.getItem("bcf_lang");
-    if (saved) setLang(saved);
-  }, []);
 
   const t = (key) => TRANSLATIONS[lang]?.[key] || key;
 
