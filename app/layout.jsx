@@ -31,7 +31,7 @@ export const metadata = {
   description:
     "Billard Club Frankfurt 1912 e.V. Karambol, Pool and Snooker. One of Germany's oldest billiard clubs. Borsigallee 45, Frankfurt am Main.",
   icons: {
-    icon: "https://bcfrankfurt.de/wp-content/uploads/2018/02/BCF-Wappen_qu-200x200.png",
+    icon: "/images/bcf-wappen.png",
   },
 };
 

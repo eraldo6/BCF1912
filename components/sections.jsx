@@ -48,9 +48,9 @@ export const Nav = () => {
       <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
         <a href={isHome ? "#top" : "/"} className="nav-logo" onClick={() => setMenuOpen(false)}>
           <img
-            src="https://bcfrankfurt.de/wp-content/uploads/2018/02/BCF-Wappen_qu-200x200.png"
+            src="/images/bcf-wappen.png"
             alt="BC Frankfurt 1912"
-            style={{ width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 0 12px rgba(218,178,96,0.25))" }}
+            style={{ width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 0 12px rgba(208, 207, 139,0.25))" }}
           />
           <span>BC Frankfurt <em style={{ fontStyle: "italic", color: "var(--brass-500)", fontWeight: 400 }}>1912</em> e.V.</span>
         </a>
@@ -306,7 +306,7 @@ export const About = () => {
 
         <div className="about-feature-image reveal delay-2">
           <img
-            src="https://bcfrankfurt.de/wp-content/uploads/2018/02/vereinsheim1.jpg"
+            src="/images/vereinsheim.jpg"
             alt="BC Frankfurt clubhouse interior"
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: "brightness(0.85) contrast(1.05) saturate(0.85)" }}
           />
@@ -319,14 +319,15 @@ export const About = () => {
 const getDisciplines = (t, lang) => [
   {
     num: "01",
-    name: lang === "DE" ? "Billard" : "Pool",
+    name: "Pool",
     nameItalic: lang === "DE" ? "Billard" : "Pool",
     desc: t("disc.pool.desc"),
     tables: t("disc.pool.tables"),
     size: t("disc.pool.size"),
     detail: t("disc.pool.detail"),
     tags: t("disc.pool.tags").split(","),
-    image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/kugeln_s.jpg",
+    rulesUrl: "https://www.billard-union.de",
+    image: "/images/disciplines/pool.jpg",
   },
   {
     num: "02",
@@ -337,7 +338,8 @@ const getDisciplines = (t, lang) => [
     size: t("disc.karambol.size"),
     detail: t("disc.karambol.detail"),
     tags: t("disc.karambol.tags").split(","),
-    image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/Karambolage.jpg",
+    rulesUrl: "https://www.billard-union.de",
+    image: "/images/disciplines/karambol.jpg",
   },
   {
     num: "03",
@@ -348,13 +350,14 @@ const getDisciplines = (t, lang) => [
     size: t("disc.snooker.size"),
     detail: t("disc.snooker.detail"),
     tags: t("disc.snooker.tags").split(","),
-    image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/atmo3.jpg",
+    rulesUrl: "https://www.billard-union.de",
+    image: "/images/disciplines/snooker.jpg",
   },
 ];
 
 export const Disciplines = () => {
   const { t, lang } = useTranslation();
-  const [open, setOpen] = React.useState([0, 1, 2]);
+  const [open, setOpen] = React.useState([]);
   const DISCIPLINES = getDisciplines(t, lang);
   return (
     <section className="section disciplines felt-texture" id="disciplines">
@@ -373,50 +376,86 @@ export const Disciplines = () => {
           </p>
         </div>
 
-        <div className="discipline-list reveal">
-          {DISCIPLINES.map((d, i) => (
-            <div
-              key={d.num}
-              className={`discipline-row ${open.includes(i) ? "open" : ""}`}
-              onClick={() => setOpen(open.includes(i) ? open.filter(idx => idx !== i) : [...open, i])}
-            >
-              <div className="discipline-num">— {d.num}</div>
-              <div className="discipline-name">
-                <em>{d.nameItalic}</em>
-              </div>
-              <div className="discipline-desc">{d.desc}</div>
-              <div className="discipline-meta">
-                <div className="discipline-meta-row">
-                  <span className="discipline-meta-key">{t("disc.tables")}</span>
-                  <span className="discipline-meta-val">{d.tables}</span>
-                </div>
-                <div className="discipline-meta-row">
-                  <span className="discipline-meta-key">{t("disc.size")}</span>
-                  <span className="discipline-meta-val">{d.size}</span>
-                </div>
-              </div>
-              <div className="discipline-arrow">
-                {open.includes(i) ? "−" : "+"}
-              </div>
-
-              <div className="discipline-detail">
-                <div className="discipline-detail-grid">
-                  <div className="discipline-detail-img">
-                    <img src={d.image} alt={d.name} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.9) contrast(1.05) saturate(0.85)" }} />
+        <div className="disc-cards reveal">
+          {DISCIPLINES.map((d, i) => {
+            const isOpen = open.includes(i);
+            const toggle = () => setOpen(isOpen ? open.filter(idx => idx !== i) : [...open, i]);
+            return (
+              <div key={d.num} className={`disc-card ${isOpen ? "open" : ""}`}>
+                <div className="disc-card-head" onClick={toggle}>
+                  <div className="disc-card-img">
+                    <img src={d.image} alt="" />
                   </div>
-                  <div className="discipline-detail-text">
-                    <h4>{t("disciplines.aboutGame")}</h4>
-                    <p>{d.detail}</p>
-                    <div className="discipline-tags">
-                      {d.tags.map(tag => (
-                        <span key={tag} className="discipline-tag">{tag}</span>
-                      ))}
+                  <div className="disc-card-body">
+                    <div className="discipline-name"><em>{d.nameItalic}</em></div>
+                    <div className="discipline-desc">{d.desc}</div>
+                    <div className="discipline-meta">
+                      <div className="discipline-meta-row">
+                        <span className="discipline-meta-key">{t("disc.tables")}</span>
+                        <span className="discipline-meta-val">{d.tables}</span>
+                      </div>
+                      <div className="discipline-meta-row">
+                        <span className="discipline-meta-key">{t("disc.size")}</span>
+                        <span className="discipline-meta-val">{d.size}</span>
+                      </div>
+                    </div>
+                    <button type="button" className="discipline-arrow" aria-expanded={isOpen} onClick={e => { e.stopPropagation(); toggle(); }}>
+                      {t("disciplines.whatIs").replace("{name}", d.name)}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="disc-card-detail">
+                  <div className="disc-card-detail-inner">
+                    <div className="disc-info">
+                      <div className="disc-info-main">
+                        <div className="disc-info-label">{t("disciplines.info.explained")}</div>
+                        <h4 className="disc-info-title">{t("disciplines.whatIs").replace("{name}", d.name)}</h4>
+                        <p className="disc-info-text">{d.detail}</p>
+                      </div>
+
+                      <div className="disc-info-tiles">
+                        <div className="disc-info-tile">
+                          <div className="disc-info-label">{t("disciplines.info.variants")}</div>
+                          <div className="discipline-tags" style={{ marginTop: 0 }}>
+                            {d.tags.map(tag => (
+                              <span key={tag} className="discipline-tag">{tag}</span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="disc-info-tile">
+                          <div className="disc-info-label">{t("disciplines.info.atClub")}</div>
+                          <div className="disc-info-facts">
+                            <div><span>{t("disc.tables")}</span><strong>{d.tables}</strong></div>
+                            <div><span>{t("disc.size")}</span><strong>{d.size}</strong></div>
+                          </div>
+                        </div>
+
+                        <div className="disc-info-tile">
+                          <div className="disc-info-label">{t("disciplines.info.rules")}</div>
+                          <p className="disc-info-small">{t("disciplines.info.rulesText")}</p>
+                          <a className="disc-info-link" href={d.rulesUrl} target="_blank" rel="noopener noreferrer">
+                            {t("disciplines.info.rulesLink")} ↗
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+
+        {/* Sportbetrieb CTA */}
+        <div style={{ display: "flex", justifyContent: "center", paddingTop: 40 }}>
+          <a href="/sportbetrieb" className="btn btn-ghost" style={{ padding: "12px 22px", fontSize: 12 }}>
+            {t("club.toSportsbetrieb")} <ArrowOut size={11} />
+          </a>
         </div>
       </div>
     </section>
@@ -457,58 +496,41 @@ export const Experience = () => {
         </div>
 
         <div className="exp-card exp-card-cloth">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div>
-              <div className="eyebrow" style={{ marginBottom: 12 }}>{t("experience.cloth.eyebrow")}</div>
-              <h3 style={{ fontSize: 28, lineHeight: 1.2, marginBottom: 12 }} dangerouslySetInnerHTML={{ __html: t("experience.cloth.title") }} />
-              <p style={{ fontSize: 13, maxWidth: "36ch" }}>
-                {t("experience.cloth.short")}
-              </p>
-            </div>
-            <div style={{
-              width: 60, height: 60,
-              flexShrink: 0,
-              color: "var(--felt-300)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}>
-              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                <rect x="4" y="9" width="40" height="30" rx="4" stroke="currentColor" strokeWidth="1.5" />
-                <rect x="9" y="14" width="30" height="20" rx="2" stroke="currentColor" strokeWidth="1" opacity="0.5" />
-                <circle cx="6.5" cy="11.5" r="1.6" fill="currentColor" />
-                <circle cx="41.5" cy="11.5" r="1.6" fill="currentColor" />
-                <circle cx="6.5" cy="36.5" r="1.6" fill="currentColor" />
-                <circle cx="41.5" cy="36.5" r="1.6" fill="currentColor" />
-                <circle cx="24" cy="10" r="1.3" fill="currentColor" />
-                <circle cx="24" cy="38" r="1.3" fill="currentColor" />
-              </svg>
-            </div>
-          </div>
+          <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="5.5" width="19" height="13" rx="2" stroke="currentColor" strokeWidth="1.5" />
+            <rect x="5" y="8" width="14" height="8" rx="1" stroke="currentColor" strokeWidth="1" opacity="0.5" />
+            <circle cx="3.8" cy="6.8" r="0.9" fill="currentColor" /><circle cx="20.2" cy="6.8" r="0.9" fill="currentColor" />
+            <circle cx="3.8" cy="17.2" r="0.9" fill="currentColor" /><circle cx="20.2" cy="17.2" r="0.9" fill="currentColor" />
+          </svg>
+          <div className="eyebrow exp-card-eyebrow">{t("experience.cloth.eyebrow")}</div>
+          <h3 dangerouslySetInnerHTML={{ __html: t("experience.cloth.title") }} />
+          <p>{t("experience.cloth.short")}</p>
         </div>
 
         <div className="exp-card exp-card-clubhouse">
           <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
             <path d="M3 18h18M5 18V8a2 2 0 012-2h10a2 2 0 012 2v10M9 18v-6h6v6" stroke="currentColor" strokeWidth="1.5" />
           </svg>
+          <div className="eyebrow exp-card-eyebrow">{t("experience.clubhouse.eyebrow")}</div>
           <h3 dangerouslySetInnerHTML={{ __html: t("experience.clubhouse.title") }} />
           <p>{t("experience.clubhouse.desc")}</p>
         </div>
 
         <div className="exp-card exp-card-training">
-          <div className="eyebrow" style={{ marginBottom: 12, color: "var(--brass-300)" }}>{t("experience.training.eyebrow")}</div>
           <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
             <path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.7l.9-5.4L4.2 7.7l5.4-.8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
+          <div className="eyebrow exp-card-eyebrow">{t("experience.training.eyebrow")}</div>
           <h3>{t("experience.training.title")}</h3>
           <p style={{ color: "var(--bone-200)" }} dangerouslySetInnerHTML={{ __html: t("experience.training.desc") }} />
         </div>
 
         <div className="exp-card exp-card-league">
-          <div className="eyebrow" style={{ marginBottom: 12 }}>{t("experience.league.eyebrow")}</div>
           <svg className="exp-card-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h2a2 2 0 01-2 4M7 5H5a2 2 0 002 4" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <circle cx="12" cy="15" r="5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M8.6 11.4 6 3h4l2 5 2-5h4l-2.6 8.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
+          <div className="eyebrow exp-card-eyebrow">{t("experience.league.eyebrow")}</div>
           <h3>{t("experience.league.title")}</h3>
           <p>{t("experience.league.desc")}</p>
         </div>
@@ -530,6 +552,7 @@ const getPlans = (t) => [
       t("membership.regular.feat1"),
       t("membership.regular.feat2"),
       t("membership.regular.feat3"),
+      t("membership.regular.feat4"),
       t("membership.regular.feat5"),
     ],
     cta: t("membership.regular.cta"),
@@ -547,6 +570,7 @@ const getPlans = (t) => [
       t("membership.student.feat1"),
       t("membership.student.feat2"),
       t("membership.student.feat3"),
+      t("membership.student.feat4"),
       t("membership.student.feat5"),
     ],
     cta: t("membership.student.cta"),
@@ -564,13 +588,14 @@ const getPlans = (t) => [
       t("membership.junior.feat1"),
       t("membership.junior.feat2"),
       t("membership.junior.feat3"),
+      t("membership.junior.feat4"),
       t("membership.junior.feat5"),
     ],
     cta: t("membership.junior.cta"),
     subject: "Mitgliedschaft%20Sch%C3%BCler%20Anfrage%20%7C%20BC%20Frankfurt%201912%20e.V.",
     featured: false,
   },
-].sort((a, b) => Number(a.price) - Number(b.price));
+];
 
 export const Membership = () => {
   const { t } = useTranslation();
@@ -767,9 +792,9 @@ export const ClubSection = ({ images = [], hideGallery = false }) => {
   }, [items.length]);
 
   const disciplines = [
-    { name: "Pool", desc: t("disc.pool.desc"), image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/kugeln_s.jpg" },
-    { name: "Karambol", desc: t("disc.karambol.desc"), image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/Karambolage.jpg" },
-    { name: "Snooker", desc: t("disc.snooker.desc"), image: "https://bcfrankfurt.de/wp-content/uploads/2018/02/atmo3.jpg" },
+    { name: "Pool", desc: t("disc.pool.desc"), image: "/images/disciplines/pool.jpg" },
+    { name: "Karambol", desc: t("disc.karambol.desc"), image: "/images/disciplines/karambol.jpg" },
+    { name: "Snooker", desc: t("disc.snooker.desc"), image: "/images/disciplines/snooker.jpg" },
   ];
 
   return (
@@ -1297,7 +1322,7 @@ export const News = ({ items = [], turniere = [] }) => {
 
 // ─── Calendar ─────────────────────────────────────────────────────────────────
 
-const KATEGORIE_ICON = {
+export const KATEGORIE_ICON = {
   "Heimspiel":               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="3" x2="5" y2="21"/><path d="M5 3 L18 8 L5 13"/></svg>,
   "Auswärtsspiel":           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="3" x2="5" y2="21"/><path d="M5 3 L18 8 L5 13"/></svg>,
   "Internes Vereinsturnier": <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v7a5 5 0 0 1-10 0V3z"/><path d="M7 7H4a2 2 0 0 0 0 4h3"/><path d="M17 7h3a2 2 0 0 1 0 4h-3"/><line x1="12" y1="15" x2="12" y2="19"/><line x1="8" y1="21" x2="16" y2="21"/></svg>,
@@ -1337,26 +1362,27 @@ function upcomingEvents(events, limit = 5) {
 function UpcomingRow({ ev, t, lang }) {
   const color = UPCOMING_DISCIPLINE_COLOR[ev.spielart] || "var(--bone-300)";
   const staffelLabel = ev.staffel ? UPCOMING_STAFFEL_LABEL[ev.staffel] || ev.staffel : null;
-  const kategorieLabel = ev.kategorie ? (t(`cal.kategorie.${ev.kategorie}`) || ev.kategorie) : null;
+  const kategorieKey = `cal.kategorie.${ev.kategorie}`;
+  const kategorieLabel = ev.kategorie ? (t(kategorieKey) !== kategorieKey ? t(kategorieKey) : ev.kategorie) : null;
   const showTeams = ev.heimmannschaft && ev.gastmannschaft && ev.kategorie === "Heimspiel";
 
   const d = new Date(ev.termin);
   const locale = lang === "EN" ? "en-GB" : "de-DE";
   const dayNum = String(d.getDate()).padStart(2, "0");
   const monthShort = new Intl.DateTimeFormat(locale, { month: "short" }).format(d);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(d);
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(d);
   const time = ev.ganztaegig ? t("cal.allDay") : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  const venue = ev.austragungsort || t("spiele.tba");
 
   return (
     <a
-      href="/spiele"
+      href={ev.dateKey ? `/spiele?view=calendar&datum=${ev.dateKey}` : "/spiele?view=calendar"}
       className="match-card upcoming-row"
       style={{
         display: "grid",
-        gridTemplateColumns: "auto auto 1fr auto",
+        gridTemplateColumns: "subgrid",
+        gridColumn: "1 / -1",
         alignItems: "center",
-        gap: 20,
+        columnGap: 20,
         padding: "16px 22px",
         borderLeft: `3px solid ${color}`,
         textDecoration: "none",
@@ -1364,33 +1390,46 @@ function UpcomingRow({ ev, t, lang }) {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 56 }}>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 22, color: "var(--bone-100)", lineHeight: 1 }}>{dayNum}</span>
+        <span style={{ display: "inline-flex", alignItems: "baseline", gap: 5, fontFamily: "var(--font-mono)", color: "var(--bone-100)", lineHeight: "22px", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 18 }}>{dayNum}</span>
+          <span style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>{monthShort}</span>
+        </span>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--bone-400)", marginTop: 4 }}>
-          {monthShort} · {weekday}
+          {weekday}
         </span>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 92 }}>
-        {ev.spielart && (
-          <span
-            className="tc-badge"
-            style={{
-              background: `color-mix(in oklch, ${color} 16%, transparent)`,
-              color,
-              border: `1px solid color-mix(in oklch, ${color} 40%, transparent)`,
-            }}
-          >
-            {ev.spielart}
-          </span>
-        )}
-        {staffelLabel && (
-          <span
-            className="tc-badge"
-            style={{ background: "var(--ink-100)", color: "var(--bone-400)", border: "1px solid var(--ink-300)" }}
-          >
-            {ev.staffel}
-          </span>
-        )}
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span
+          className={KATEGORIE_ICON[ev.kategorie] ? "kat-icon" : undefined}
+          data-tip={KATEGORIE_ICON[ev.kategorie] ? kategorieLabel : undefined}
+          aria-label={KATEGORIE_ICON[ev.kategorie] ? kategorieLabel : undefined}
+          style={{ width: 16, flexShrink: 0, display: "flex", justifyContent: "center", color }}
+        >
+          {KATEGORIE_ICON[ev.kategorie] ?? null}
+        </span>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          {ev.spielart && (
+            <span
+              className="tc-badge"
+              style={{
+                background: `color-mix(in oklch, ${color} 16%, transparent)`,
+                color,
+                border: `1px solid color-mix(in oklch, ${color} 40%, transparent)`,
+              }}
+            >
+              {ev.spielart}
+            </span>
+          )}
+          {staffelLabel && (
+            <span
+              className="tc-badge"
+              style={{ background: "var(--ink-100)", color: "var(--bone-400)", border: "1px solid var(--ink-300)" }}
+            >
+              {ev.staffel}
+            </span>
+          )}
+        </div>
       </div>
 
       <div style={{ minWidth: 0 }}>
@@ -1406,10 +1445,7 @@ function UpcomingRow({ ev, t, lang }) {
         )}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, minWidth: 140 }}>
-        <span className="tc-date">{time}</span>
-        <span className="tc-venue" style={{ fontSize: 12, textAlign: "right" }}>{venue}</span>
-      </div>
+      <span className="tc-date" style={{ fontSize: 15, color: "var(--bone-100)", textAlign: "right" }}>{time}</span>
     </a>
   );
 }
@@ -1428,7 +1464,7 @@ export const UpcomingEventsSection = ({ veranstaltungen = [] }) => {
             <span className="eyebrow">{t("nav.games")}</span>
           </div>
           <h2 className="section-title" style={{ marginTop: 16 }}>{t("cal.headline1")} <em>{t("cal.headline2")}</em></h2>
-          <p style={{ marginTop: 12, fontSize: 15, color: "var(--bone-400)", fontFamily: "var(--font-display)", maxWidth: 640 }}>{t("cal.lede")}</p>
+          <p style={{ marginTop: 12, fontSize: 15, color: "var(--bone-400)", fontFamily: "var(--font-display)", maxWidth: 640 }}>{t("cal.upcomingLede")}</p>
         </div>
 
         {items.length === 0 ? (
@@ -1436,7 +1472,7 @@ export const UpcomingEventsSection = ({ veranstaltungen = [] }) => {
             {t("spiele.empty")}
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 32 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "auto 150px 1fr auto", columnGap: 20, rowGap: 10, marginBottom: 32 }}>
             {items.map(ev => (
               <UpcomingRow key={ev.id} ev={ev} t={t} lang={lang} />
             ))}
@@ -1444,7 +1480,13 @@ export const UpcomingEventsSection = ({ veranstaltungen = [] }) => {
         )}
 
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <a href="/spiele?view=calendar" className="btn btn-brass" style={{ padding: "12px 28px", fontSize: 13 }}>
+          <a href="/spiele?view=calendar&tische=1" className="btn btn-brass" style={{ padding: "12px 28px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
             {t("cal.allMatches")} →
           </a>
         </div>
@@ -1589,76 +1631,85 @@ export const TablesDiagram = ({ veranstaltungen = [], selectedDate = null }) => 
   const slotLabel = (m) => `${STATUS_DOT[overallAtMs(baseDay.getTime() + m * 60e3).worst]}  ${fmtSlot(m)}`;
   const statusBorder = { green: "#1f7a46", yellow: "#b5922a", red: "#b23b3b" }[overallStatus];
 
+  const [open, setOpen] = React.useState(false);
+  /* Beim Anklicken eines Kalendertags automatisch aufklappen. */
+  React.useEffect(() => { if (selectedDate) setOpen(true); }, [selectedDate]);
+  /* Über den Startseiten-Button (?tische=1) direkt aufgeklappt öffnen. */
+  React.useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tische") === "1") setOpen(true);
+  }, []);
+
   const legend = lang === "DE"
     ? [["#1f7a46","Frei"],["#b5922a","Reserviert bald"],["#b23b3b","Ligaspiel"]]
     : [["#1f7a46","Free"],["#b5922a","Reserved soon"],["#b23b3b","League game"]];
 
   return (
-    <div style={{ marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--ink-300)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
-        <div>
-          <div className="section-eyebrow-row">
-            <span className="section-divider" />
-            <span className="eyebrow">{lang === "DE" ? "Tischbelegung" : "Table availability"}</span>
-          </div>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 400, color: "var(--bone-100)", marginTop: 12 }}>
-            {lang === "DE" ? "Welche Tische sind frei?" : "Which tables are free?"}
-          </h3>
-          <p style={{ marginTop: 8, fontSize: 14, color: "var(--bone-400)", fontFamily: "var(--font-display)" }}>
-            {dateLabel}
-          </p>
-        </div>
+    <div style={{ marginTop: 32, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="btn btn-ghost"
+        style={{ padding: "12px 24px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 10 }}
+      >
+        {lang === "DE" ? "Tischbelegung" : "Table availability"}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+          style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.3s ease", flexShrink: 0 }}>
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--bone-500)" }}>
-            {lang === "DE" ? "Uhrzeit" : "Time"}
-          </span>
-          <select
-            value={slotMin}
-            onChange={e => setSlotMin(Number(e.target.value))}
-            className="tables-hour-select"
-            style={{ borderColor: statusBorder, boxShadow: `0 0 0 1px ${statusBorder}` }}
-            aria-label={lang === "DE" ? "Uhrzeit wählen" : "Select time"}
-          >
-            {slotOptions.map(m => (
-              <option key={m} value={m}>{slotLabel(m)}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
-      <div style={{
-        width: "100%",
-        maxWidth: 560,
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        gridTemplateRows: "repeat(4, 1fr)",
-        gap: 26,
-        aspectRatio: "4 / 4.6",
-        padding: 22,
-        background: "linear-gradient(160deg, #2a2320, #18120f)",
-        border: "1px solid var(--ink-300)",
-        borderRadius: 14,
-      }}>
-        {DIAGRAM_TABLES.map(tbl => {
-          const status = tbl.kind === "lounge" ? "lounge" : (tableStatus[tbl.id] ?? "green");
-          return (
-            <div key={tbl.id} style={{ gridColumn: tbl.col, gridRow: tbl.row, minWidth: 0, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <TablePlanTable label={tbl.label} status={status} orient={tbl.orient} kind={tbl.kind} type={tbl.type} pockets={tbl.pockets} />
+      <div style={{ width: "100%", display: "grid", gridTemplateRows: open ? "1fr" : "0fr", transition: "grid-template-rows 0.35s ease" }}>
+        <div style={{ overflow: "hidden", minHeight: 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center", paddingTop: 24 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+              <span style={{ fontSize: 14, color: "var(--bone-300)", fontFamily: "var(--font-display)" }}>{dateLabel}</span>
+              <select
+                value={slotMin}
+                onChange={e => setSlotMin(Number(e.target.value))}
+                className="tables-hour-select"
+                style={{ borderColor: statusBorder, boxShadow: `0 0 0 1px ${statusBorder}` }}
+                aria-label={lang === "DE" ? "Uhrzeit wählen" : "Select time"}
+              >
+                {slotOptions.map(m => (
+                  <option key={m} value={m}>{slotLabel(m)}</option>
+                ))}
+              </select>
             </div>
-          );
-        })}
-      </div>
 
-      <div style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
-        {legend.map(([color, label]) => (
-          <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--bone-400)" }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: color, flexShrink: 0 }} />
-            {label}
-          </span>
-        ))}
-      </div>
+            <div style={{
+              width: "100%",
+              maxWidth: 560,
+              display: "grid",
+              gridTemplateColumns: "repeat(4, 1fr)",
+              gridTemplateRows: "repeat(4, 1fr)",
+              gap: 26,
+              aspectRatio: "4 / 4.6",
+              padding: 22,
+              background: "linear-gradient(160deg, #2a2320, #18120f)",
+              border: "1px solid var(--ink-300)",
+              borderRadius: 14,
+            }}>
+              {DIAGRAM_TABLES.map(tbl => {
+                const status = tbl.kind === "lounge" ? "lounge" : (tableStatus[tbl.id] ?? "green");
+                return (
+                  <div key={tbl.id} style={{ gridColumn: tbl.col, gridRow: tbl.row, minWidth: 0, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <TablePlanTable label={tbl.label} status={status} orient={tbl.orient} kind={tbl.kind} type={tbl.type} pockets={tbl.pockets} />
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
+              {legend.map(([color, label]) => (
+                <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--bone-400)" }}>
+                  <span style={{ width: 12, height: 12, borderRadius: 3, background: color, flexShrink: 0 }} />
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1757,7 +1808,9 @@ export const CalendarSection = ({ veranstaltungen = [], fullWidth = false, onSel
   }, [selectedKey]);
 
   return (
-  <section className="section" id="kalender" style={{ ...(fullWidth ? { paddingTop: 24, paddingBottom: 40 } : {}), background: "linear-gradient(to bottom, var(--ink-050) 0%, transparent 120px), radial-gradient(ellipse at 15% -10%, color-mix(in srgb, var(--felt-700) 70%, transparent) 0%, var(--ink-050) 55%, var(--ink-000) 100%)" }}>
+  <section className="section" id="kalender" style={fullWidth
+    ? { paddingTop: 24, paddingBottom: 40, background: "none" }
+    : { background: "linear-gradient(to bottom, var(--ink-050) 0%, transparent 120px), radial-gradient(ellipse at 15% -10%, color-mix(in srgb, var(--felt-700) 70%, transparent) 0%, var(--ink-050) 55%, var(--ink-000) 100%)" }}>
     <div className="container">
       <div style={{ marginBottom: 40 }}>
         <div className="section-eyebrow-row">

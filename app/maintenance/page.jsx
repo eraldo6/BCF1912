@@ -75,7 +75,7 @@ export default function MaintenancePage() {
         <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 32 }}>
           <img
             className="fade-up-1"
-            src="https://bcfrankfurt.de/wp-content/uploads/2018/02/BCF-Wappen_qu-200x200.png"
+            src="/images/bcf-wappen.png"
             alt="BC Frankfurt 1912 Wappen"
             style={{ width: 140, height: 140, objectFit: "contain", animation: "logo-pulse 3.5s ease-in-out infinite, fade-up 0.7s ease both" }}
           />
