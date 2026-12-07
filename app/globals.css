@@ -1369,9 +1369,14 @@ section {
     display: none;
   }
 
+  /* minmax(0, 1fr) statt 1fr: sonst darf die Spalte breiter als der Bildschirm
+     werden (z. B. durch den nicht umbrechenden CueScore-Button), und die
+     News-Karten und die Turnier-Box ragen rechts über den Rand. */
   .news-layout {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
+  .news-layout > * { min-width: 0; }
+  .news-layout .turnier-all-btn { white-space: normal !important; text-align: center; }
 
   .news-cards-main {
     height: auto !important;

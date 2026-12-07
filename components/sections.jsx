@@ -1296,7 +1296,7 @@ export const News = ({ items = [], turniere = [] }) => {
               });
             })()}
           </div>
-          <a href="https://cuescore.com/bcfrankfurt1912/tournaments" target="_blank" rel="noopener" className="btn btn-ghost" style={{ marginTop: 20, padding: "9px 14px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 5, justifyContent: "center", whiteSpace: "nowrap" }}>
+          <a href="https://cuescore.com/bcfrankfurt1912/tournaments" target="_blank" rel="noopener" className="btn btn-ghost turnier-all-btn" style={{ marginTop: 20, padding: "9px 14px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 5, justifyContent: "center", whiteSpace: "nowrap" }}>
             {t("tournaments.allOnCuescore")} <ArrowOut size={11} />
           </a>
         </div>
