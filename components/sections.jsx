@@ -121,7 +121,8 @@ export const LangPicker = () => {
       onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--ink-300)"; e.currentTarget.style.color = "var(--bone-300)"; }}
       aria-label="Toggle language"
     >
-      <span key={lang} style={{ animation: "lang-flip 0.3s var(--ease-out) both", display: "inline-block" }}>
+      <span key={lang} style={{ animation: "lang-flip 0.3s var(--ease-out) both", display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>{lang === "DE" ? "🇩🇪" : "🇬🇧"}</span>
         {lang}
       </span>
     </button>
@@ -1522,6 +1523,13 @@ const COMP_KATEGORIE = new Set([
   "Heimspiel", "Auswärtsspiel", "Internes Vereinsturnier", "Öffentliches Hausturnier",
 ]);
 
+/* Category-specific reservations that target exact tables (no discipline coupling, no buffer).
+   Keyed by `${spielart}|${kategorie}` → list of table ids turned red during the event band. */
+const CATEGORY_TABLE_RULES = {
+  "Pool|Mannschaftstraining": ["p3", "p4"],
+  "Pool|Training Anfänger": ["p1", "p2", "p3", "p4"],
+};
+
 /* Floor-plan tables mapped to disciplines; grid placement mirrors the club layout.
    orient: "h" wide table, "v" tall table. kind: "table" playable, "lounge" greyed non-playable.
    group: coupled tables share one status (shared space blocks each other). */
@@ -1582,6 +1590,22 @@ const statusForDiscipline = (disc, dayEvents, selectedMs) => {
   return status;
 };
 
+/* Table ids turned red by category-targeted events (e.g. Pool training) active at the given time.
+   These reserve exact tables during the event band only, with no yellow buffer or coupling. */
+const categoryReservedTables = (dayEvents, selectedMs) => {
+  const reserved = new Set();
+  for (const ev of dayEvents) {
+    const targets = CATEGORY_TABLE_RULES[`${ev.spielart}|${ev.kategorie}`];
+    if (!targets || !ev.termin) continue;
+    const start = new Date(ev.termin).getTime();
+    const end = ev.termin_ende
+      ? new Date(ev.termin_ende).getTime()
+      : start + (Number(ev.dauer_stunden) || 2) * 3600e3;
+    if (selectedMs >= start && selectedMs <= end) targets.forEach(id => reserved.add(id));
+  }
+  return reserved;
+};
+
 export const TablesDiagram = ({ veranstaltungen = [], selectedDate = null }) => {
   const { lang } = useTranslation();
   const baseDay = React.useMemo(() => {
@@ -1606,20 +1630,23 @@ export const TablesDiagram = ({ veranstaltungen = [], selectedDate = null }) => 
     for (const d of ["Pool", "Snooker", "Karambol GB", "Karambol KB"]) {
       disc[d] = statusForDiscipline(d, dayEvents, ms);
     }
+    const reserved = categoryReservedTables(dayEvents, ms);
     let worst = "green";
-    for (const rules of Object.values(TABLE_RULES)) {
-      const st = rules.reduce((acc, r) => worseStatus(acc, capStatus(disc[r.src], r.cap)), "green");
+    for (const [id, rules] of Object.entries(TABLE_RULES)) {
+      let st = rules.reduce((acc, r) => worseStatus(acc, capStatus(disc[r.src], r.cap)), "green");
+      if (reserved.has(id)) st = "red";
       worst = worseStatus(worst, st);
     }
-    return { disc, worst };
+    return { disc, reserved, worst };
   }, [dayEvents]);
 
   const selectedMs = baseDay.getTime() + slotMin * 60e3;
   const tableStatus = React.useMemo(() => {
-    const { disc } = overallAtMs(selectedMs);
+    const { disc, reserved } = overallAtMs(selectedMs);
     const out = {};
     for (const [id, rules] of Object.entries(TABLE_RULES)) {
       out[id] = rules.reduce((acc, r) => worseStatus(acc, capStatus(disc[r.src], r.cap)), "green");
+      if (reserved.has(id)) out[id] = "red";
     }
     return out;
   }, [overallAtMs, selectedMs]);
