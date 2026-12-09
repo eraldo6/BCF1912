@@ -1,3 +1,7 @@
+/* Triggered every night at 03:00 (Europe/Berlin) via cron-job.org.
+   The Vercel cron in vercel.json was disabled to avoid duplicate runs.
+   To switch back to Vercel Cron, restore this in vercel.json:
+   { "crons": [{ "path": "/api/cron/sync-veveto", "schedule": "15 2 * * *" }] } */
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
