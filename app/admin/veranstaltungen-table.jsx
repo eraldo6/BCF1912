@@ -434,7 +434,8 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
         </button>
       </div>
       <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.5)', letterSpacing: '0.03em', marginBottom: '20px' }}>
-        Manuelle Änderungen an VeVeTo-Einträgen werden beim nächsten automatischen Import (täglich morgens) überschrieben.
+        Manuelle Änderungen an VeVeTo-Einträgen werden beim nächsten automatischen Import (täglich um 3:00 Uhr) überschrieben. Gelöschte VeVeTo-Einträge bleiben gelöscht und werden vom Import nicht wiederhergestellt.<br />
+        Bei Fragen oder wenn größere Datenmengen einzutragen sind, kannst du dich an den Webmaster wenden.
       </p>
 
       {toast && (

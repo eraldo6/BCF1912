@@ -1823,7 +1823,7 @@ export const CalendarSection = ({ veranstaltungen = [], fullWidth = false, onSel
       </div>
 
       <div className={rightPanel ? "cal-split" : ""} style={{ display: "flex", justifyContent: "center", alignItems: rightPanel ? "flex-start" : "stretch", gap: rightPanel ? 32 : 0 }}>
-      <div className="cal-grid-col" style={rightPanel ? { flex: "1 1 0", minWidth: 0 } : fullWidth ? { flex: "1 1 auto", minWidth: 0, maxWidth: selected ? 840 : 980 } : { flex: "0 0 840px", maxWidth: 840 }}>
+      <div className="cal-grid-col" style={rightPanel ? { flex: "1 1 0", minWidth: 0 } : fullWidth ? { flex: "0 1 840px", minWidth: 0, maxWidth: 840 } : { flex: "0 0 840px", maxWidth: 840 }}>
         {/* Month nav */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: isMobile ? 12 : 24, padding: isMobile ? "10px 16px" : "16px 24px", background: "var(--ink-100)", borderRadius: isMobile ? 20 : 12, border: "1px solid var(--ink-300)" }}>
           <button onClick={() => setCurrent(new Date(year, month - 1, 1))}
@@ -1880,7 +1880,7 @@ export const CalendarSection = ({ veranstaltungen = [], fullWidth = false, onSel
               </div>
             );
             return (
-              <div key={i} onClick={() => setSelected(s => s === date.toDateString() ? null : date.toDateString())} style={{ ...(fullWidth ? { height: "min(104px, calc((100vh - 300px) / 6))" } : { aspectRatio: "1" }), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 5, padding: "8px 4px 5px", background: "var(--ink-100)", border: isSelected ? "2px solid var(--brass-500)" : isToday ? "2px solid var(--bone-300)" : "1px solid var(--ink-300)", borderRadius: 8, color: isSelected ? "var(--brass-500)" : isToday ? "var(--bone-100)" : "var(--bone-300)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: isToday || isSelected ? 700 : 400, opacity: isPast && !isSelected ? 0.25 : 1, cursor: "pointer", overflow: "hidden" }}>
+              <div key={i} onClick={() => setSelected(s => s === date.toDateString() ? null : date.toDateString())} style={{ aspectRatio: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 5, padding: "8px 4px 5px", background: "var(--ink-100)", border: isSelected ? "2px solid var(--brass-500)" : isToday ? "2px solid var(--bone-300)" : "1px solid var(--ink-300)", borderRadius: 8, color: isSelected ? "var(--brass-500)" : isToday ? "var(--bone-100)" : "var(--bone-300)", fontFamily: "var(--font-sans)", fontSize: 14, fontWeight: isToday || isSelected ? 700 : 400, opacity: isPast && !isSelected ? 0.25 : 1, cursor: "pointer", overflow: "hidden" }}>
                 <span>{date.getDate()}</span>
                 {cellEvents.length > 0 && (
                   <div style={{ display: "flex", flexDirection: "column", gap: 2, width: "100%", overflow: "hidden" }}>
