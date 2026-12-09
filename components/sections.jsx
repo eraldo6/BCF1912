@@ -3,7 +3,7 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "./translation-context";
-import { ObfuscatedEmail } from "./obfuscated-email";
+import { ProtectedEmail, openMail } from "./protected-email";
 import { Arrow, ArrowOut, PoolTableHero, ScrollCue } from "./visuals";
 import { TablePlanTable } from "./table-plan/TablePlan";
 import DOMPurify from "dompurify";
@@ -50,7 +50,7 @@ export const Nav = () => {
           <img
             src="/images/bcf-wappen.png"
             alt="BC Frankfurt 1912"
-            style={{ width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 0 12px rgba(208, 207, 139,0.25))" }}
+            style={{ width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 0 12px rgba(153, 229, 153,0.25))" }}
           />
           <span>BC Frankfurt <em style={{ fontStyle: "italic", color: "var(--brass-500)", fontWeight: 400 }}>1912</em> e.V.</span>
         </a>
@@ -316,11 +316,11 @@ export const About = () => {
   </section>
 )};
 
-const getDisciplines = (t, lang) => [
+const getDisciplines = (t) => [
   {
     num: "01",
     name: "Pool",
-    nameItalic: lang === "DE" ? "Billard" : "Pool",
+    nameItalic: "Pool",
     desc: t("disc.pool.desc"),
     tables: t("disc.pool.tables"),
     size: t("disc.pool.size"),
@@ -356,9 +356,9 @@ const getDisciplines = (t, lang) => [
 ];
 
 export const Disciplines = () => {
-  const { t, lang } = useTranslation();
+  const { t } = useTranslation();
   const [open, setOpen] = React.useState([]);
-  const DISCIPLINES = getDisciplines(t, lang);
+  const DISCIPLINES = getDisciplines(t);
   return (
     <section className="section disciplines felt-texture" id="disciplines">
       <div className="container">
@@ -626,7 +626,7 @@ export const Membership = () => {
             <ul className="member-features">
               {p.features.map(f => <li key={f}>{f}</li>)}
             </ul>
-            <a href="#" onClick={e => { e.preventDefault(); window.location.href = `mailto:${"1vorsitzender"}@${"bcfrankfurt"}.${"de"},${"vize-sport"}@${"bcfrankfurt"}.${"de"}?subject=${p.subject}`; }} className={`btn ${p.featured ? "btn-brass" : "btn-ghost"} member-cta`}>
+            <a href="#" onClick={e => { e.preventDefault(); openMail(["1vorsitzender", "vize-sport"], p.subject); }} className={`btn ${p.featured ? "btn-brass" : "btn-ghost"} member-cta`}>
               {p.cta} <Arrow />
             </a>
           </div>
@@ -2232,7 +2232,7 @@ export const Contact = () => {
           <div className="contact-info-block">
             <h4>{t("contact.contact.title")}</h4>
             <p style={{ marginBottom: 8 }}>
-              <ObfuscatedEmail u="1vorsitzender" d="bcfrankfurt" t="de" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
+              <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
             </p>
           </div>
         </div>
@@ -2269,7 +2269,7 @@ export const Contact = () => {
               marginBottom: 16,
             }}>{t("contact.membershipInquiries")}</h5>
             <p style={{ marginBottom: 12 }}>
-              <ObfuscatedEmail u="1vorsitzender" d="bcfrankfurt" t="de" style={{ color: "var(--brass-500)", textDecoration: "none", fontFamily: "var(--font-mono)", fontSize: "13px", display: "block" }} />
+              <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none", fontFamily: "var(--font-mono)", fontSize: "13px", display: "block" }} />
             </p>
           </div>
           <a href="/mitgliedschaft" className="btn btn-ghost" style={{ marginTop: 40, padding: "10px 18px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "flex-start" }}>

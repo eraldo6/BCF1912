@@ -6,6 +6,7 @@ import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import React from "react";
 import { usePersistedLang } from "../../lib/use-persisted-lang";
+import { ProtectedEmail, openMail } from "../../components/protected-email";
 
 export default function MitgliedschaftPage() {
   const [lang, setLang] = usePersistedLang();
@@ -71,9 +72,9 @@ export default function MitgliedschaftPage() {
               <div className="contact-col-right" style={{ paddingTop: 60, display: "flex", flexDirection: "column", gap: 16, maxWidth: 360 }}>
                 <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--bone-500)", marginBottom: 4 }}>{t("membership.contact.contacts")}</div>
                 {[
-                  { u: "1vorsitzender", d: "bcfrankfurt", t: "de", label: t("membership.contact.label1") },
-                  { u: "vize-sport",    d: "bcfrankfurt", t: "de", label: t("membership.contact.label2") },
-                ].map(({ u, d, t: tld, label }) => (
+                  { u: "1vorsitzender", label: t("membership.contact.label1") },
+                  { u: "vize-sport",    label: t("membership.contact.label2") },
+                ].map(({ u, label }) => (
                   <div
                     key={u}
                     className="membership-contact-card" style={{ padding: "28px 32px", border: "1px solid rgba(245,241,232,0.08)", borderRadius: "var(--radius-lg)", background: "rgba(17,17,20,0.6)", transition: "border-color 0.3s, background 0.3s" }}
@@ -84,13 +85,13 @@ export default function MitgliedschaftPage() {
                       {label}
                     </div>
                     <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, color: "var(--brass-500)", letterSpacing: "0.04em", wordBreak: "break-all" }}>
-                      {u}@{d}.{tld}
+                      <ProtectedEmail user={u} link={false} />
                     </div>
                   </div>
                 ))}
                 <a
                   href="#"
-                  onClick={e => { e.preventDefault(); window.location.href = `mailto:${"1vorsitzender"}@${"bcfrankfurt"}.${"de"},${"vize-sport"}@${"bcfrankfurt"}.${"de"}?subject=Probetraining%20Anfrage%20%7C%20BC%20Frankfurt%201912%20e.V.`; }}
+                  onClick={e => { e.preventDefault(); openMail(["1vorsitzender", "vize-sport"], "Probetraining%20Anfrage%20%7C%20BC%20Frankfurt%201912%20e.V."); }}
                   className="btn btn-brass"
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 8 }}
                 >

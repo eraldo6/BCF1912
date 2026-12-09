@@ -1,23 +1,23 @@
 "use client";
 
 import { Nav, Footer } from "../../components/sections";
-import { ObfuscatedEmail } from "../../components/obfuscated-email";
+import { ProtectedEmail } from "../../components/protected-email";
 import { TranslationContext } from "../../components/translation-context";
 import { TRANSLATIONS } from "../../lib/translations";
 import React from "react";
 import { usePersistedLang } from "../../lib/use-persisted-lang";
 
 const VORSTAND_GESCHAEFTSFUEHREND = [
-  { name: "Sydney Schindhelm",    rolle: "Präsident",              email: "1vorsitzender@bcfrankfurt.de" },
-  { name: "Daniel Forster",       rolle: "Vizepräsident Finanzen", email: "kasse@bcfrankfurt.de"         },
-  { name: "Robert v.d. Bossche",  rolle: "Vizepräsident Sport",    email: "vize-sport@bcfrankfurt.de"   },
+  { name: "Sydney Schindhelm",    rolle: "Präsident",              email: "1vorsitzender" },
+  { name: "Daniel Forster",       rolle: "Vizepräsident Finanzen", email: "kasse"         },
+  { name: "Robert v.d. Bossche",  rolle: "Vizepräsident Sport",    email: "vize-sport"   },
 ];
 
 const VORSTAND_ERWEITERT = [
-  { name: "Ulrich Kneip",       rolle: "Sportwart Karambol", email: "karambol@bcfrankfurt.de" },
-  { name: "Olaf Matthias",      rolle: "Sportwart Pool",     email: "pool@bcfrankfurt.de"     },
-  { name: "Oleg Schantorenko",  rolle: "Sportwart Snooker",  email: "snooker@bcfrankfurt.de"  },
-  { name: "Justus Schmidt",     rolle: "Jugendwart",         email: "jugendwart@bcfrankfurt.de" },
+  { name: "Ulrich Kneip",       rolle: "Sportwart Karambol", email: "karambol" },
+  { name: "Olaf Matthias",      rolle: "Sportwart Pool",     email: "pool"     },
+  { name: "Oleg Schantorenko",  rolle: "Sportwart Snooker",  email: "snooker"  },
+  { name: "Justus Schmidt",     rolle: "Jugendwart",         email: "jugendwart" },
   { name: "Ludwig Bergemann",   rolle: "Web-Master"          },
 ];
 
@@ -57,7 +57,7 @@ function PersonCard({ name, rolle, email }) {
         <div style={{ fontFamily: "var(--font-sans)", fontSize: 15, fontWeight: 600, color: "var(--bone-100)", marginBottom: 5 }}>{name}</div>
         <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--brass-500)" }}>{rolle}</div>
         {email && (
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--bone-500)", marginTop: 8, letterSpacing: "0.03em", wordBreak: "break-all" }}>{email}</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--bone-500)", marginTop: 8, letterSpacing: "0.03em", wordBreak: "break-all" }}><ProtectedEmail user={email} link={false} /></div>
         )}
       </div>
     </div>
@@ -151,11 +151,11 @@ export default function ImpressumPage() {
 
                 <ImpressumBlock label="Vertreten durch">
                   Sydney Schindhelm<br />
-                  <ObfuscatedEmail u="1vorsitzender" d="bcfrankfurt" t="de" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
+                  <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
                 </ImpressumBlock>
 
                 <ImpressumBlock label="Kontakt">
-                  E-Mail: <ObfuscatedEmail u="1vorsitzender" d="bcfrankfurt" t="de" style={{ color: "var(--brass-500)", textDecoration: "none" }} /><br />
+                  E-Mail: <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none" }} /><br />
                   Telefon: 06109 / 36780
                 </ImpressumBlock>
 
@@ -173,7 +173,7 @@ export default function ImpressumPage() {
 
                 <ImpressumBlock label="Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV">
                   Sydney Schindhelm<br />
-                  <ObfuscatedEmail u="1vorsitzender" d="bcfrankfurt" t="de" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
+                  <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
                 </ImpressumBlock>
 
                 <ImpressumBlock label="Haftungsausschluss">
