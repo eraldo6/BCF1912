@@ -17,7 +17,7 @@ export const TABLE_PLAN_LAYOUT = [
   { id: "p3",  label: "Pool 3",           kind: "table",  type: "pool",     orient: "v", col: "3 / 4", row: "3 / 4" },
   { id: "p4",  label: "Pool 4",           kind: "table",  type: "pool",     orient: "v", col: "4 / 5", row: "3 / 4" },
   { id: "sn2", label: "Snooker 2",        kind: "table",  type: "snooker",  orient: "h", col: "1 / 3", row: "4 / 5" },
-  { id: "lng", label: "Lounge",           kind: "lounge",                   orient: "h", col: "3 / 5", row: "4 / 5" },
+  { id: "lng", label: "Aufenthaltsraum",  kind: "lounge",                   orient: "h", col: "3 / 5", row: "4 / 5" },
 ];
 
 /* Visual styling per status. felt = playing cloth, glow = outer halo. */

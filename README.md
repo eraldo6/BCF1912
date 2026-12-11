@@ -53,8 +53,6 @@ npm run start   # serve the production build locally
 
 - `docs/design_brief.md` — visual design system (colors, typography, components)
 - `docs/design.md` — architecture decisions and why they were made
-- `docs/TODOS/requirements.md` — original feature requirements
-- `docs/TODOS/TASKS.md` — task breakdown
 
 ## License
 

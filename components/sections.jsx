@@ -99,6 +99,36 @@ export const Nav = () => {
   );
 };
 
+
+/* Round SVG flag for the language toggle. Emoji flags don't render on Windows
+   (they show as letters), so the flags are drawn as SVG. */
+const LangFlag = ({ lang }) => {
+  const id = React.useId();
+  const clip = `flag-clip-${id}`;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" style={{ display: "block", borderRadius: "50%", boxShadow: "0 0 0 1px rgba(255,255,255,0.2)", filter: "saturate(0.55) brightness(0.9)" }}>
+      <clipPath id={clip}><circle cx="8" cy="8" r="8" /></clipPath>
+      {lang === "DE" ? (
+        <g clipPath={`url(#${clip})`}>
+          <rect width="16" height="5.4" fill="#000" />
+          <rect y="5.33" width="16" height="5.4" fill="#DD0000" />
+          <rect y="10.66" width="16" height="5.4" fill="#FFCE00" />
+        </g>
+      ) : (
+        <g clipPath={`url(#${clip})`}>
+          <svg x="0" y="0" width="16" height="16" viewBox="15 0 30 30" preserveAspectRatio="xMidYMid slice">
+            <rect width="60" height="30" fill="#012169" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" strokeWidth="2" />
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+          </svg>
+        </g>
+      )}
+    </svg>
+  );
+};
+
 export const LangPicker = () => {
   const { lang, setLang } = useTranslation();
 
@@ -122,7 +152,7 @@ export const LangPicker = () => {
       aria-label="Toggle language"
     >
       <span key={lang} style={{ animation: "lang-flip 0.3s var(--ease-out) both", display: "inline-flex", alignItems: "center", gap: 6 }}>
-        <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>{lang === "DE" ? "🇩🇪" : "🇬🇧"}</span>
+        <LangFlag lang={lang} />
         {lang}
       </span>
     </button>
@@ -601,6 +631,7 @@ const getPlans = (t) => [
 export const Membership = () => {
   const { t } = useTranslation();
   const PLANS = getPlans(t);
+  const [swiped, setSwiped] = React.useState(false);
   return (
   <section className="section membership" id="membership">
     <div className="container">
@@ -613,7 +644,8 @@ export const Membership = () => {
         </p>
       </div>
 
-      <div className="member-grid reveal">
+      <div className={`member-carousel ${swiped ? "" : "hinting"}`}>
+      <div className="member-grid reveal" onScroll={e => { if (!swiped && e.currentTarget.scrollLeft > 10) setSwiped(true); }}>
         {PLANS.map(p => (
           <div key={p.name} className={`member-card ${p.featured ? "featured" : ""}`}>
             <div className="member-tag">{p.tag}</div>
@@ -633,7 +665,7 @@ export const Membership = () => {
           </div>
         ))}
       </div>
-
+      </div>
 
     </div>
   </section>
@@ -1544,7 +1576,7 @@ const DIAGRAM_TABLES = [
   { id: "p3",  label: "Pool 3",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "3 / 4", row: "3 / 4" },
   { id: "p4",  label: "Pool 4",         kind: "table", type: "pool",     pockets: true,  orient: "v", col: "4 / 5", row: "3 / 4" },
   { id: "sn2", label: "Snooker 2",      kind: "table", type: "snooker",  pockets: true,  orient: "h", col: "1 / 3", row: "4 / 5" },
-  { id: "lng", label: "Lounge",         kind: "lounge", orient: "h", col: "3 / 5", row: "4 / 5" },
+  { id: "lng", label: "Aufenthaltsraum", kind: "lounge", orient: "h", col: "3 / 5", row: "4 / 5" },
 ];
 
 /* Disciplines that reserve a table (and coupled tables that share its space), plus
@@ -2217,17 +2249,12 @@ export const Contact = () => {
 
       <div className="contact-grid reveal">
         <div>
-          <div className="map-card" style={{ padding: 0, overflow: "hidden" }}>
-            <iframe
-              src="https://www.google.com/maps?q=Borsigallee+45+Frankfurt&output=embed"
-              width="100%"
-              height="100%"
-              style={{ border: 0, filter: "invert(0.92) hue-rotate(180deg) saturate(0.6) contrast(0.95)" }}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="BC Frankfurt 1912 location"
-            />
-          </div>
+          {/* Static map image instead of a Google embed: no data goes to Google
+              until the visitor clicks the image or one of the buttons below */}
+          <a href="https://www.google.com/maps/place/Borsigallee+45+Frankfurt" target="_blank" rel="noopener" className="map-card" style={{ padding: 0, overflow: "hidden", display: "block", position: "relative" }}>
+            <img src="/images/location-map.png" alt="Karte: Borsigallee 45, Frankfurt am Main" loading="lazy" className="location-map-img" />
+            <span className="footer-map-credit">Kartendaten ©2026 GeoBasis-DE/BKG (©2009), Google</span>
+          </a>
 
           <div className="contact-map-btns" style={{ display: "flex", gap: 12, marginBottom: 32 }}>
             <a href="https://www.google.com/maps/dir/?api=1&destination=Borsigallee+45+Frankfurt" target="_blank" rel="noopener" className="btn btn-brass" style={{ padding: "12px 20px", fontSize: 12 }}>
@@ -2374,17 +2401,11 @@ export const Footer = () => {
         <div className="footer-col footer-address">
           <h4>{t("footer.address.title")}</h4>
           <a href="https://www.google.com/maps/place/Borsigallee+45,+60388+Frankfurt+am+Main" target="_blank" rel="noopener" className="footer-address-link">
+            {/* Static map image instead of a Google embed:
+                no data goes to Google until the visitor clicks the link */}
             <span className="footer-map-card">
-              <iframe
-                src="https://www.google.com/maps?q=Borsigallee+45+Frankfurt&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0, pointerEvents: "none", filter: "invert(0.92) hue-rotate(180deg) saturate(0.6) contrast(0.95)" }}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="BC Frankfurt 1912 location"
-                tabIndex={-1}
-              />
+              <img src="/images/location-map.png" alt="" loading="lazy" className="location-map-img" />
+              <span className="footer-map-credit">Kartendaten ©2026 GeoBasis-DE/BKG (©2009), Google</span>
             </span>
             <span>{t("contact.address.line1")}</span>
             <span>{t("contact.address.line2")}</span>

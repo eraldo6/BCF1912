@@ -1138,7 +1138,7 @@ section {
   align-items: center;
   gap: 12px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--bone-100);
@@ -1175,7 +1175,7 @@ section {
 }
 
 .nav-links a {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--bone-200);
   text-decoration: none;
   letter-spacing: 0.04em;
@@ -2078,6 +2078,17 @@ section {
   color: var(--brass-700);
 }
 
+/* Mobile swipe hint for the membership carousel: the next card's border
+   pulses until the user swipes once */
+@keyframes member-ring-pulse {
+  0%, 100% { border-color: rgba(245, 241, 232, 0.08); box-shadow: none; }
+  50% { border-color: var(--brass-500); box-shadow: 0 0 12px rgba(43, 127, 255, 0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-carousel.hinting .member-card { animation: none !important; }
+}
+
 @media (max-width: 900px) {
   .member-grid { grid-template-columns: 1fr; }
   .membership-contact-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
@@ -2094,18 +2105,37 @@ section {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     gap: 12px;
-    padding: 6px 20px 16px;
+    padding: 20px 24px;
+    /* snap the first card to the 24px content edge, not to 0 */
+    scroll-padding-inline: 24px;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
-    mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 94%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 94%, transparent 100%);
   }
 
   .member-grid::-webkit-scrollbar { display: none; }
+
+  /* Let the carousel run to both screen edges (cancels the 24px container padding) */
+  .member-carousel { margin: 0 -24px; }
+
+  .member-carousel.hinting .member-card:nth-child(2) {
+    animation: member-ring-pulse 2.4s ease-in-out infinite;
+  }
 
   .member-card {
     flex: 0 0 80vw;
     scroll-snap-align: start;
     padding: 24px 20px;
+  }
+
+  /* Smaller glow on mobile: the carousel clips anything beyond its padding */
+  .member-card.featured,
+  .member-card.featured:hover {
+    box-shadow: 0 0 12px rgba(43, 127, 255, 0.3), 0 0 0 1px var(--brass-700);
+  }
+  .member-card:hover {
+    transform: none;
+    box-shadow: none;
   }
 
   .member-name {
@@ -2871,10 +2901,24 @@ section {
   overflow: hidden;
   border: 1px solid var(--ink-300);
 }
-.footer-map-card iframe {
+.footer-map-card { position: relative; }
+.location-map-img {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+  /* same dark look the Google embed had */
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.6) contrast(0.95);
+}
+.footer-map-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 6px;
+  font-size: 9px;
+  color: var(--bone-400, #a8a39a);
+  background: rgba(5, 5, 6, 0.65);
+  border-top-left-radius: 6px;
 }
 
 .footer-follow-links {

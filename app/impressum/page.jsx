@@ -117,6 +117,11 @@ export default function ImpressumPage() {
             <p style={{ fontFamily: "var(--font-sans)", fontSize: 15, color: "var(--bone-400)", maxWidth: 480, lineHeight: 1.6 }}>
               Angaben gemäß § 5 DDG. Verantwortlich für den Betrieb dieser Website.
             </p>
+            {lang === "EN" && (
+              <p style={{ fontFamily: "var(--font-sans)", fontSize: 14, color: "var(--brass-500)", maxWidth: 480, lineHeight: 1.6, marginTop: 12 }}>
+                This page is only available in German.
+              </p>
+            )}
           </div>
         </div>
 
@@ -173,6 +178,7 @@ export default function ImpressumPage() {
 
                 <ImpressumBlock label="Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV">
                   Sydney Schindhelm<br />
+                  Borsigallee 45, 60388 Frankfurt am Main<br />
                   <ProtectedEmail user="1vorsitzender" style={{ color: "var(--brass-500)", textDecoration: "none" }} />
                 </ImpressumBlock>
 
