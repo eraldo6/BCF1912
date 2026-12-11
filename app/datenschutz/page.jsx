@@ -187,6 +187,11 @@ export default function DatenschutzPage() {
                     Eine Weitergabe an Dritte erfolgt nicht. Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden.
                     Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen).
                   </P>
+                  <P>
+                    Unsere E-Mail-Postfächer liegen bei der STRATO GmbH, Otto-Ostrowski-Straße 7, 10249 Berlin, auf Servern in Deutschland.
+                    STRATO verarbeitet die E-Mails nur in unserem Auftrag; dafür besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).
+                    Weitere Informationen: <A href="https://www.strato.de/datenschutz/">strato.de/datenschutz</A>
+                  </P>
                 </Section>
 
                 <Section label="10. Fotos">
