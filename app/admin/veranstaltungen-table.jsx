@@ -1,27 +1,28 @@
 'use client'
 
 import { useState, useRef, useTransition, useEffect } from 'react'
+import { useAdminT } from './admin-i18n'
 import { softDeleteVeranstaltung, createVeranstaltung, updateVeranstaltung, toggleVeranstaltungVeroeffentlicht } from './actions'
 
 const COLUMNS = [
-  { key: 'veroeffentlicht', label: 'Status' },
-  { key: 'quelle',          label: 'Quelle' },
-  { key: 'erstellt_von',     label: 'Erstellt von' },
-  { key: 'created_at',       label: 'Erstellt am' },
-  { key: 'aktualisiert_von', label: 'Bearbeitet von' },
-  { key: 'updated_at',       label: 'Aktualisiert am' },
-  { key: 'termin',         label: 'Termin' },
-  { key: 'termin_ende',   label: 'Terminende ⊘' },
-  { key: 'ganztaegig',    label: 'Ganztägig' },
-  { key: 'dauer_stunden', label: 'Dauer (h)' },
-  { key: 'titel',          label: 'Titel' },
-  { key: 'spielart',       label: 'Spielart' },
-  { key: 'kategorie',      label: 'Kategorie' },
-  { key: 'staffel',        label: 'Staffel' },
-  { key: 'spieltag',       label: 'Spieltag' },
-  { key: 'heimmannschaft', label: 'Heim' },
-  { key: 'gastmannschaft', label: 'Gast' },
-  { key: 'austragungsort', label: 'Ort' },
+  { key: 'veroeffentlicht', label: 'col.status' },
+  { key: 'quelle',          label: 'col.source' },
+  { key: 'erstellt_von',     label: 'col.createdBy' },
+  { key: 'created_at',       label: 'col.createdAt' },
+  { key: 'aktualisiert_von', label: 'col.updatedBy' },
+  { key: 'updated_at',       label: 'col.updatedAt' },
+  { key: 'termin',         label: 'col.date' },
+  { key: 'termin_ende',   label: 'col.dateEnd' },
+  { key: 'ganztaegig',    label: 'col.allDay' },
+  { key: 'dauer_stunden', label: 'col.duration' },
+  { key: 'titel',          label: 'col.title' },
+  { key: 'spielart',       label: 'col.discipline' },
+  { key: 'kategorie',      label: 'col.category' },
+  { key: 'staffel',        label: 'col.league' },
+  { key: 'spieltag',       label: 'col.matchday' },
+  { key: 'heimmannschaft', label: 'col.home' },
+  { key: 'gastmannschaft', label: 'col.away' },
+  { key: 'austragungsort', label: 'col.venue' },
 ]
 
 function toDatetimeLocal(iso) {
@@ -31,14 +32,8 @@ function toDatetimeLocal(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function formatTermin(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'
-}
-
 function DeleteModal({ row, onConfirm, onCancel, isPending }) {
+  const { t } = useAdminT()
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 50,
@@ -60,7 +55,7 @@ function DeleteModal({ row, onConfirm, onCancel, isPending }) {
           fontSize: '1.25rem',
           marginBottom: '16px',
         }}>
-          Eintrag wirklich löschen?
+          {t('ev.deleteQ')}
         </h3>
         <p style={{
           color: 'var(--bone-300)',
@@ -79,7 +74,7 @@ function DeleteModal({ row, onConfirm, onCancel, isPending }) {
             className="btn btn-ghost"
             style={{ fontSize: '0.875rem' }}
           >
-            Abbrechen
+            {t('common.cancel')}
           </button>
           <button
             onClick={onConfirm}
@@ -96,7 +91,7 @@ function DeleteModal({ row, onConfirm, onCancel, isPending }) {
               fontSize: '0.875rem',
             }}
           >
-            {isPending ? 'Wird gelöscht…' : 'Ja, löschen'}
+            {isPending ? t('common.deleting') : t('common.yesDelete')}
           </button>
         </div>
       </div>
@@ -117,6 +112,7 @@ const labelStyle = {
 const STAFFEL_LABELS = { LL: 'Landesliga', BL: 'Bezirksliga', VL: 'Verbandsliga', OL: 'Oberliga' }
 
 function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, startTransition }) {
+  const { t } = useAdminT()
   const isEdit = row != null
   const [saveError, setSaveError] = useState(null)
   const [ganztaegig, setGanztaegig] = useState(row?.ganztaegig ?? false)
@@ -158,7 +154,7 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
         : await createVeranstaltung(formData)
       if (result?.error) {
         console.error('[Veranstaltung save error]', result.error)
-        setSaveError('Speichern fehlgeschlagen. Bitte wende dich an den Administrator.')
+        setSaveError(t('common.saveFailed'))
         onError()
       } else {
         onSuccess()
@@ -178,19 +174,19 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
         borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '520px',
       }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '24px' }}>
-          {isEdit ? 'Termin bearbeiten' : 'Neuen Termin anlegen'}
+          {isEdit ? t('ev.editTitle') : t('ev.createTitle')}
         </h3>
 
         <form onSubmit={handleSubmit} key={row?.id ?? 'create'} ref={formRef}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>Titel *</label>
+              <label style={labelStyle}>{t('ev.titleLabel')}</label>
               <input name="titel" type="text" required style={inputStyle}
-                placeholder="z.B. Pool Heimspiel Landesliga | 1. Spieltag: BC Frankfurt 1912 e.V. 1 vs. Gegnerverein"
+                placeholder={t('ev.titlePh')}
                 value={titelValue} onChange={e => setTitelValue(e.target.value)} />
               <p style={{ color: 'var(--bone-500)', fontSize: '0.75rem', margin: '4px 0 6px', lineHeight: 1.6 }}>
-                Heimspiele folgen diesem Muster:<br />
+                {t('ev.patternIntro')}<br />
                 <span style={{ color: 'var(--bone-400)' }}>&lt;Spielart&gt; &lt;Kategorie&gt; &lt;Staffel&gt; | &lt;x&gt;. Spieltag: &lt;Heim&gt; vs. &lt;Gast&gt;</span><br />
                 <span style={{ color: 'var(--bone-600)' }}>Pool Heimspiel Landesliga | 1. Spieltag: BC Frankfurt 1912 e.V. 1 vs. Gegnerverein</span>
               </p>
@@ -203,19 +199,19 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
                     className="btn-konstruieren"
                     style={{ ...inputStyle, width: 'auto', fontSize: '0.875rem', whiteSpace: 'nowrap', flexShrink: 0 }}
                   >
-                    Titel aus Feldern konstruieren
+                    {t('ev.buildTitle')}
                   </button>
                   <span style={{ fontSize: '0.75rem', color: 'var(--bone-600)', lineHeight: 1.5 }}>
-                    Verwendet: Spielart, Kategorie, Staffel, Spieltag, Heim- und Gastmannschaft
+                    {t('ev.buildUses')}
                   </span>
                 </div>
               </div>
             </div>
 
             <div>
-              <label style={labelStyle}>Spielart</label>
+              <label style={labelStyle}>{t('col.discipline')}</label>
               <select name="spielart" style={inputStyle} defaultValue={row?.spielart ?? ''}>
-                <option value="">— keine —</option>
+                <option value="">{t('common.none')}</option>
                 <option value="Pool">Pool</option>
                 <option value="Snooker">Snooker</option>
                 <option value="Karambol GB">Karambol GB</option>
@@ -224,9 +220,9 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
             </div>
 
             <div>
-              <label style={labelStyle}>Kategorie *</label>
+              <label style={labelStyle}>{t('ev.categoryLabel')}</label>
               <select name="kategorie" required style={inputStyle} defaultValue={row?.kategorie ?? ''}>
-                <option value="" disabled>— keine —</option>
+                <option value="" disabled>{t('common.none')}</option>
                 <option value="Heimspiel">Heimspiel</option>
                 <option value="Internes Vereinsturnier">Internes Vereinsturnier</option>
                 <option value="Öffentliches Hausturnier">Öffentliches Hausturnier</option>
@@ -239,7 +235,7 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
             </div>
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>Termin *</label>
+              <label style={labelStyle}>{t('ev.dateLabel')}</label>
               <input name="termin" type="datetime-local" required style={inputStyle}
                 value={terminValue}
                 onChange={e => setTerminValue(e.target.value)} />
@@ -247,7 +243,7 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
 
             <div>
               <label style={{ ...labelStyle, color: ganztaegig ? 'var(--bone-600)' : 'var(--bone-300)' }}>
-                Dauer (Stunden) oder Ganztägig *
+                {t('ev.durationLabel')}
               </label>
               <input
                 name="dauer_stunden"
@@ -272,14 +268,14 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
                 style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: 'var(--brass-500)' }}
               />
               <label htmlFor="ganztaegig-cb" style={{ ...labelStyle, marginBottom: 0, cursor: 'pointer', color: 'var(--bone-200)' }}>
-                Ganztägig
+                {t('col.allDay')}
               </label>
             </div>
 
             <div>
-              <label style={labelStyle}>Staffel</label>
+              <label style={labelStyle}>{t('col.league')}</label>
               <select name="staffel" style={inputStyle} defaultValue={row?.staffel ?? ''}>
-                <option value="">— keine —</option>
+                <option value="">{t('common.none')}</option>
                 <option value="LL">LL — Landesliga</option>
                 <option value="BL">BL — Bezirksliga</option>
                 <option value="VL">VL — Verbandsliga</option>
@@ -288,34 +284,34 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
             </div>
 
             <div>
-              <label style={labelStyle}>Spieltag</label>
+              <label style={labelStyle}>{t('col.matchday')}</label>
               <input name="spieltag" type="number" min="1" style={inputStyle}
-                placeholder="z.B. 5" defaultValue={row?.spieltag ?? ''} />
+                placeholder={t('ev.matchdayPh')} defaultValue={row?.spieltag ?? ''} />
             </div>
 
             <div>
-              <label style={labelStyle}>Heimmannschaft</label>
+              <label style={labelStyle}>{t('ev.homeTeam')}</label>
               <input name="heimmannschaft" type="text" style={inputStyle}
                 defaultValue={row?.heimmannschaft ?? ''} />
             </div>
 
             <div>
-              <label style={labelStyle}>Gastmannschaft</label>
+              <label style={labelStyle}>{t('ev.awayTeam')}</label>
               <input name="gastmannschaft" type="text" style={inputStyle}
                 defaultValue={row?.gastmannschaft ?? ''} />
             </div>
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>Austragungsort *</label>
+              <label style={labelStyle}>{t('ev.venueLabel')}</label>
               <input name="austragungsort" type="text" required style={inputStyle}
                 defaultValue={row?.austragungsort ?? 'BC Frankfurt 1912 e.V.'} />
             </div>
 
             <div>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{t('col.status')}</label>
               <select name="veroeffentlicht" style={inputStyle} defaultValue={row?.veroeffentlicht === true ? 'true' : 'false'}>
-                <option value="true">Veröffentlicht</option>
-                <option value="false">Entwurf</option>
+                <option value="true">{t('common.published')}</option>
+                <option value="false">{t('common.draft')}</option>
               </select>
             </div>
 
@@ -328,12 +324,12 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
               borderRadius: '6px', padding: '10px 12px',
               fontFamily: 'var(--font-mono)', fontSize: '0.8rem', marginBottom: '12px',
             }}>
-              Fehler: {saveError}
+              {t('common.error')}: {saveError}
             </p>
           )}
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '8px' }}>
             <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>
-              Abbrechen
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -341,7 +337,7 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
               className="btn btn-brass"
               style={{ fontSize: '0.875rem', opacity: isPending ? 0.6 : 1 }}
             >
-              {isPending ? 'Wird gespeichert…' : isEdit ? 'Änderungen speichern' : 'Termin anlegen'}
+              {isPending ? t('common.saving') : isEdit ? t('common.saveChanges') : t('ev.createBtn')}
             </button>
           </div>
         </form>
@@ -353,6 +349,7 @@ function VeranstaltungModal({ row, onClose, onSuccess, onError, isPending, start
 const DATA_COL_COUNT = COLUMNS.filter(c => c.key !== 'veroeffentlicht').length
 
 export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
+  const { t, formatDateTime: formatTermin } = useAdminT()
   const [rows, setRows] = useState(initialRows)
   useEffect(() => { setRows(initialRows) }, [initialRows])
   const [sortCol, setSortCol] = useState('termin')
@@ -364,8 +361,8 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setToast(null), 3000)
+    return () => clearTimeout(timer)
   }, [toast])
 
   const [isPending, startTransition] = useTransition()
@@ -376,7 +373,7 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
   if (rows.length === 0) {
     return (
       <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>
-        Keine Einträge gefunden.
+        {t('common.noEntries')}
       </p>
     )
   }
@@ -405,10 +402,10 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
       const result = await softDeleteVeranstaltung(id)
       if (result?.error) {
         console.error('[Delete error]', result.error)
-        setToast({ type: 'error', text: 'Löschen fehlgeschlagen. Bitte Administrator kontaktieren.' })
+        setToast({ type: 'error', text: t('common.deleteFailed') })
       } else {
         setRows(prev => prev.filter(r => r.id !== id))
-        setToast({ type: 'success', text: 'Eintrag gelöscht' })
+        setToast({ type: 'success', text: t('ev.deleted') })
       }
       setDeleteRow(null)
     })
@@ -421,21 +418,21 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>
-            Veranstaltungen
+            {t('ev.heading')}
           </h2>
           {rows.length > 0 && (
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--bone-500)' }}>
-              {rows.length} {rows.length === 1 ? 'Eintrag' : 'Einträge'} · {DATA_COL_COUNT} Attribute
+              {rows.length} {rows.length === 1 ? t('common.entry') : t('common.entries')} · {DATA_COL_COUNT} {t('common.attributes')}
             </span>
           )}
         </div>
         <button onClick={() => setShowCreate(true)} className="btn btn-brass" style={{ fontSize: '0.875rem' }}>
-          + Neuer Termin
+          {t('ev.new')}
         </button>
       </div>
       <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.5)', letterSpacing: '0.03em', marginBottom: '20px' }}>
-        Manuelle Änderungen an VeVeTo-Einträgen werden beim nächsten automatischen Import (täglich um 3:00 Uhr) überschrieben. Gelöschte VeVeTo-Einträge bleiben gelöscht und werden vom Import nicht wiederhergestellt.<br />
-        Bei Fragen oder wenn größere Datenmengen einzutragen sind, kannst du dich an den Webmaster wenden.
+        {t('ev.hint1')}<br />
+        {t('ev.hint2')}
       </p>
 
       {toast && (
@@ -456,8 +453,8 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
         <VeranstaltungModal
           row={null}
           onClose={() => setShowCreate(false)}
-          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: 'Termin erfolgreich angelegt' }) }}
-          onError={() => setToast({ type: 'error', text: 'Speichern fehlgeschlagen. Bitte Administrator kontaktieren.' })}
+          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: t('ev.created') }) }}
+          onError={() => setToast({ type: 'error', text: t('common.saveFailed') })}
           isPending={isPending}
           startTransition={startTransition}
         />
@@ -467,8 +464,8 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
         <VeranstaltungModal
           row={editRow}
           onClose={() => setEditRow(null)}
-          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: 'Änderungen gespeichert' }) }}
-          onError={() => setToast({ type: 'error', text: 'Speichern fehlgeschlagen. Bitte Administrator kontaktieren.' })}
+          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: t('common.changesSaved') }) }}
+          onError={() => setToast({ type: 'error', text: t('common.saveFailed') })}
           isPending={isPending}
           startTransition={startTransition}
         />
@@ -523,7 +520,7 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
                       userSelect: 'none',
                     }}
                   >
-                    {label} {active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                    {t(label)} {active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                   </th>
                 )
               })}
@@ -536,7 +533,7 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
                   <div style={{ display: 'flex', gap: '6px' }}>
                     <button
                       onClick={() => setEditRow(row)}
-                      title="Bearbeiten"
+                      title={t('common.edit')}
                       style={{
                         color: 'var(--bone-500)',
                         background: 'var(--ink-200)',
@@ -556,7 +553,7 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
                     </button>
                     <button
                       onClick={() => setDeleteRow(row)}
-                      title="Löschen"
+                      title={t('common.delete')}
                       style={{
                         color: 'var(--bone-500)',
                         background: 'var(--ink-200)',
@@ -589,15 +586,15 @@ export function VeranstaltungenTable({ rows: initialRows, userMap = {} }) {
                               const result = await toggleVeranstaltungVeroeffentlicht(row.id, row.veroeffentlicht)
                               if (result?.error) {
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, veroeffentlicht: row.veroeffentlicht } : r))
-                                setToast({ type: 'error', text: 'Fehler beim Ändern des Status.' })
+                                setToast({ type: 'error', text: t('common.statusError') })
                               } else {
-                                setToast({ type: 'success', text: next ? 'Veröffentlicht' : 'Als Entwurf gespeichert' })
+                                setToast({ type: 'success', text: next ? t('common.published') : t('common.savedAsDraft') })
                               }
                             })
                           }}
                           style={{ background: row.veroeffentlicht ? 'rgba(22,163,74,0.15)' : 'rgba(255,255,255,0.06)', color: row.veroeffentlicht ? '#4ade80' : 'var(--bone-500)', border: `1px solid ${row.veroeffentlicht ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.1)'}`, borderRadius: '4px', padding: '2px 6px', fontSize: '0.65rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', lineHeight: 1.4 }}
                         >
-                          {row.veroeffentlicht ? 'Veröffentlicht' : 'Entwurf'}
+                          {row.veroeffentlicht ? t('common.published') : t('common.draft')}
                         </button>
                       : key === 'termin_ende'
                         ? row[key]

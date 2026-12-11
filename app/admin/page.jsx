@@ -6,6 +6,7 @@ import { VeranstaltungenTable } from './veranstaltungen-table'
 import { BeitraegeTable } from './beitraege-table'
 import { GalerieTable } from './galerie-table'
 import { TurniereTable } from './turniere-table'
+import { AdminHeader, AdminLoadError } from './admin-i18n'
 
 export default async function AdminPage() {
   const supabase = await createClient()
@@ -50,35 +51,12 @@ export default async function AdminPage() {
       padding: '48px 24px',
     }}>
       <div style={{ maxWidth: '960px', margin: '0 auto', marginBottom: '48px' }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-        }}>
-          <div>
-            <h1 style={{
-              fontFamily: 'var(--font-display)',
-              color: 'var(--bone-100)',
-              fontSize: '2rem',
-              marginBottom: '4px',
-            }}>
-              Admin Dashboard
-            </h1>
-            <p style={{ color: 'var(--bone-500)', fontSize: '0.875rem' }}>
-              Eingeloggt als {user.email}
-            </p>
-          </div>
-          <form action={signOut}>
-            <button type="submit" className="btn btn-ghost">
-              Ausloggen
-            </button>
-          </form>
-        </div>
+        <AdminHeader email={user.email} signOutAction={signOut} />
       </div>
 
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', marginBottom: '32px' }}>
         {galerieError ? (
-          <p style={{ color: '#ef4444', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Fehler: {galerieError.message}</p>
+          <AdminLoadError message={galerieError.message} />
         ) : (
           <GalerieTable rows={galerie ?? []} userMap={userMap} />
         )}
@@ -86,7 +64,7 @@ export default async function AdminPage() {
 
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', marginBottom: '32px' }}>
         {beitraegeError ? (
-          <p style={{ color: '#ef4444', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Fehler: {beitraegeError.message}</p>
+          <AdminLoadError message={beitraegeError.message} />
         ) : (
           <BeitraegeTable rows={beitraege ?? []} userMap={userMap} />
         )}
@@ -94,7 +72,7 @@ export default async function AdminPage() {
 
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', marginBottom: '32px' }}>
         {turniereError ? (
-          <p style={{ color: '#ef4444', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Fehler: {turniereError.message}</p>
+          <AdminLoadError message={turniereError.message} />
         ) : (
           <TurniereTable rows={turniere ?? []} />
         )}
@@ -102,7 +80,7 @@ export default async function AdminPage() {
 
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px' }}>
         {error ? (
-          <p style={{ color: '#ef4444', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Fehler: {error.message}</p>
+          <AdminLoadError message={error.message} />
         ) : (
           <VeranstaltungenTable rows={rows ?? []} userMap={userMap} />
         )}

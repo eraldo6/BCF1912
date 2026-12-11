@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, useRef, useTransition, useEffect } from 'react'
+import { useAdminT } from './admin-i18n'
 import { createTurnier, updateTurnier, toggleTurnierVeroeffentlicht, softDeleteTurnier } from './turniere-actions'
 
 const COLUMNS = [
-  { key: 'veroeffentlicht', label: 'Status',        width: 90 },
-  { key: 'name',            label: 'Name' },
-  { key: 'turnierbeginn',   label: 'Turnierbeginn', width: 250 },
-  { key: 'disziplin',       label: 'Disziplin',     width: 140 },
-  { key: 'typ',             label: 'Typ',            width: 140 },
-  { key: 'href',            label: 'Link',           width: 100 },
+  { key: 'veroeffentlicht', label: 'col.status',      width: 90 },
+  { key: 'name',            label: 'col.name' },
+  { key: 'turnierbeginn',   label: 'col.start',       width: 250 },
+  { key: 'disziplin',       label: 'col.tDiscipline', width: 140 },
+  { key: 'typ',             label: 'col.type',        width: 140 },
+  { key: 'href',            label: 'col.link',        width: 100 },
 ]
 
 function toDatetimeLocal(iso) {
@@ -19,27 +20,21 @@ function toDatetimeLocal(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function formatTermin(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'
-}
-
 function DeleteModal({ row, onConfirm, onCancel, isPending }) {
+  const { t } = useAdminT()
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', maxWidth: '420px', width: '100%', margin: '0 16px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '16px' }}>
-          Turnier wirklich löschen?
+          {t('tour.deleteQ')}
         </h3>
         <p style={{ color: 'var(--bone-300)', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', background: 'var(--ink-200)', padding: '10px 12px', borderRadius: '6px', marginBottom: '24px' }}>
           {row.name}
         </p>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
           <button onClick={onConfirm} disabled={isPending} style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', padding: '10px 20px', cursor: isPending ? 'not-allowed' : 'pointer', opacity: isPending ? 0.6 : 1, fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>
-            {isPending ? 'Wird gelöscht…' : 'Ja, löschen'}
+            {isPending ? t('common.deleting') : t('common.yesDelete')}
           </button>
         </div>
       </div>
@@ -58,6 +53,7 @@ const labelStyle = {
 }
 
 function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransition }) {
+  const { t } = useAdminT()
   const isEdit = row != null
   const [saveError, setSaveError] = useState(null)
   const [nameLen, setNameLen] = useState(row?.name?.length ?? 0)
@@ -84,7 +80,7 @@ function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransi
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto', padding: '24px 16px' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '520px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '24px' }}>
-          {isEdit ? 'Turnier bearbeiten' : 'Neues Turnier anlegen'}
+          {isEdit ? t('tour.editTitle') : t('tour.createTitle')}
         </h3>
 
         <form onSubmit={handleSubmit} key={row?.id ?? 'create'}>
@@ -92,27 +88,27 @@ function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
             <div style={{ gridColumn: '1 / -1' }}>
               <label style={labelStyle}>
-                Name * <span style={{ float: 'right', color: nameLen > 26 ? '#f87171' : 'var(--bone-500)' }}>{nameLen}/30</span>
+                {t('tour.nameLabel')} <span style={{ float: 'right', color: nameLen > 26 ? '#f87171' : 'var(--bone-500)' }}>{nameLen}/30</span>
               </label>
               <input
                 name="name" type="text" required maxLength={30} style={inputStyle}
-                placeholder="z.B. BCF Vereinsmeisterschaft 2026"
+                placeholder={t('tour.namePh')}
                 defaultValue={row?.name ?? ''}
                 onChange={e => setNameLen(e.target.value.length)}
               />
             </div>
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>Turnierbeginn *</label>
+              <label style={labelStyle}>{t('tour.startLabel')}</label>
               <input name="turnierbeginn" type="datetime-local" required style={inputStyle}
                 value={terminValue}
                 onChange={e => setTerminValue(e.target.value)} />
             </div>
 
             <div>
-              <label style={labelStyle}>Disziplin *</label>
+              <label style={labelStyle}>{t('tour.disciplineLabel')}</label>
               <select name="disziplin" required style={inputStyle} defaultValue={row?.disziplin ?? ''}>
-                <option value="" disabled>— wählen —</option>
+                <option value="" disabled>{t('common.choose')}</option>
                 <option value="Pool">Pool</option>
                 <option value="Snooker">Snooker</option>
                 <option value="Karambol GB">Karambol GB</option>
@@ -121,26 +117,26 @@ function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransi
             </div>
 
             <div>
-              <label style={labelStyle}>Typ *</label>
+              <label style={labelStyle}>{t('tour.typeLabel')}</label>
               <select name="typ" required style={inputStyle} defaultValue={row?.typ ?? ''}>
-                <option value="" disabled>— wählen —</option>
-                <option value="offen">Öffentlich</option>
-                <option value="intern">Intern</option>
+                <option value="" disabled>{t('common.choose')}</option>
+                <option value="offen">{t('tour.public')}</option>
+                <option value="intern">{t('tour.internal')}</option>
               </select>
             </div>
 
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={labelStyle}>CueScore-Link</label>
+              <label style={labelStyle}>{t('tour.cuescoreLink')}</label>
               <input name="href" type="url" style={inputStyle}
                 placeholder="https://cuescore.com/…"
                 defaultValue={row?.href ?? ''} />
             </div>
 
             <div>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{t('col.status')}</label>
               <select name="veroeffentlicht" style={inputStyle} defaultValue={row?.veroeffentlicht === true ? 'true' : 'false'}>
-                <option value="false">Entwurf</option>
-                <option value="true">Veröffentlicht</option>
+                <option value="false">{t('common.draft')}</option>
+                <option value="true">{t('common.published')}</option>
               </select>
             </div>
 
@@ -148,14 +144,14 @@ function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
           {saveError && (
             <p style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '6px', padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', marginBottom: '12px' }}>
-              Fehler: {saveError}
+              {t('common.error')}: {saveError}
             </p>
           )}
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '8px' }}>
-            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
             <button type="submit" disabled={isPending} className="btn btn-brass" style={{ fontSize: '0.875rem', opacity: isPending ? 0.6 : 1 }}>
-              {isPending ? 'Wird gespeichert…' : isEdit ? 'Änderungen speichern' : 'Turnier anlegen'}
+              {isPending ? t('common.saving') : isEdit ? t('common.saveChanges') : t('tour.createBtn')}
             </button>
           </div>
         </form>
@@ -167,6 +163,7 @@ function TurnierModal({ row, onClose, onSuccess, onError, isPending, startTransi
 const DATA_COL_COUNT = COLUMNS.filter(c => c.key !== 'veroeffentlicht').length
 
 export function TurniereTable({ rows: initialRows }) {
+  const { t, formatDateTime: formatTermin } = useAdminT()
   const [rows, setRows] = useState(initialRows)
   useEffect(() => { setRows(initialRows) }, [initialRows])
   const [sortCol, setSortCol] = useState('turnierbeginn')
@@ -179,8 +176,8 @@ export function TurniereTable({ rows: initialRows }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setToast(null), 3000)
+    return () => clearTimeout(timer)
   }, [toast])
 
   const sorted = [...rows].sort((a, b) => {
@@ -201,10 +198,10 @@ export function TurniereTable({ rows: initialRows }) {
     startTransition(async () => {
       const result = await softDeleteTurnier(id)
       if (result?.error) {
-        setToast({ type: 'error', text: 'Löschen fehlgeschlagen.' })
+        setToast({ type: 'error', text: t('tour.deleteFailed') })
       } else {
         setRows(prev => prev.filter(r => r.id !== id))
-        setToast({ type: 'success', text: 'Turnier gelöscht' })
+        setToast({ type: 'success', text: t('tour.deleted') })
       }
       setDeleteRow(null)
     })
@@ -214,13 +211,13 @@ export function TurniereTable({ rows: initialRows }) {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>Turniere</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>{t('tour.heading')}</h2>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--bone-500)' }}>
-            {rows.length} {rows.length === 1 ? 'Eintrag' : 'Einträge'} · {DATA_COL_COUNT} Attribute
+            {rows.length} {rows.length === 1 ? t('common.entry') : t('common.entries')} · {DATA_COL_COUNT} {t('common.attributes')}
           </span>
         </div>
         <button onClick={() => setShowCreate(true)} className="btn btn-brass" style={{ fontSize: '0.875rem' }}>
-          + Neues Turnier
+          {t('tour.new')}
         </button>
       </div>
 
@@ -232,12 +229,12 @@ export function TurniereTable({ rows: initialRows }) {
 
       {showCreate && (
         <TurnierModal row={null} onClose={() => setShowCreate(false)}
-          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: 'Turnier angelegt' }) }}
+          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: t('tour.created') }) }}
           onError={() => {}} isPending={isPending} startTransition={startTransition} />
       )}
       {editRow && (
         <TurnierModal row={editRow} onClose={() => setEditRow(null)}
-          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: 'Änderungen gespeichert' }) }}
+          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: t('common.changesSaved') }) }}
           onError={() => {}} isPending={isPending} startTransition={startTransition} />
       )}
       {deleteRow && (
@@ -245,7 +242,7 @@ export function TurniereTable({ rows: initialRows }) {
       )}
 
       {rows.length === 0 ? (
-        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Keine Turniere gefunden.</p>
+        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>{t('tour.empty')}</p>
       ) : (
         <div className="admin-scroll" style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--bone-300)' }}>
@@ -254,7 +251,7 @@ export function TurniereTable({ rows: initialRows }) {
                 <th style={{ padding: '8px 12px', borderBottom: '1px solid var(--ink-300)', width: 64 }} />
                 {COLUMNS.map(({ key, label, width }) => (
                   <th key={key} onClick={() => handleSort(key)} style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--ink-300)', color: sortCol === key ? 'var(--bone-200)' : 'var(--bone-500)', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none', width: width ?? undefined }}>
-                    {label} {sortCol === key ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                    {t(label)} {sortCol === key ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                   </th>
                 ))}
               </tr>
@@ -264,10 +261,10 @@ export function TurniereTable({ rows: initialRows }) {
                 <tr key={row.id} style={{ borderBottom: '1px solid var(--ink-200)' }}>
                   <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: '6px' }}>
-                      <button onClick={() => setEditRow(row)} title="Bearbeiten" style={{ color: 'var(--bone-500)', background: 'var(--ink-200)', border: '1px solid var(--ink-300)', borderRadius: '6px', cursor: 'pointer', padding: '5px 8px', display: 'flex', alignItems: 'center', lineHeight: 1 }}>
+                      <button onClick={() => setEditRow(row)} title={t('common.edit')} style={{ color: 'var(--bone-500)', background: 'var(--ink-200)', border: '1px solid var(--ink-300)', borderRadius: '6px', cursor: 'pointer', padding: '5px 8px', display: 'flex', alignItems: 'center', lineHeight: 1 }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
-                      <button onClick={() => setDeleteRow(row)} title="Löschen" style={{ color: 'var(--bone-500)', background: 'var(--ink-200)', border: '1px solid var(--ink-300)', borderRadius: '6px', cursor: 'pointer', padding: '5px 8px', display: 'flex', alignItems: 'center', lineHeight: 1 }}>
+                      <button onClick={() => setDeleteRow(row)} title={t('common.delete')} style={{ color: 'var(--bone-500)', background: 'var(--ink-200)', border: '1px solid var(--ink-300)', borderRadius: '6px', cursor: 'pointer', padding: '5px 8px', display: 'flex', alignItems: 'center', lineHeight: 1 }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                       </button>
                     </div>
@@ -282,13 +279,13 @@ export function TurniereTable({ rows: initialRows }) {
                               const result = await toggleTurnierVeroeffentlicht(row.id, row.veroeffentlicht)
                               if (result?.error) {
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, veroeffentlicht: row.veroeffentlicht } : r))
-                                setToast({ type: 'error', text: 'Fehler beim Ändern des Status.' })
+                                setToast({ type: 'error', text: t('common.statusError') })
                               } else {
-                                setToast({ type: 'success', text: next ? 'Veröffentlicht' : 'Als Entwurf gespeichert' })
+                                setToast({ type: 'success', text: next ? t('common.published') : t('common.savedAsDraft') })
                               }
                             })
                           }} style={{ background: row.veroeffentlicht ? 'rgba(22,163,74,0.15)' : 'rgba(255,255,255,0.06)', color: row.veroeffentlicht ? '#4ade80' : 'var(--bone-500)', border: `1px solid ${row.veroeffentlicht ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.1)'}`, borderRadius: '4px', padding: '2px 6px', fontSize: '0.65rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', lineHeight: 1.4 }}>
-                            {row.veroeffentlicht ? 'Veröffentlicht' : 'Entwurf'}
+                            {row.veroeffentlicht ? t('common.published') : t('common.draft')}
                           </button>
                         : key === 'turnierbeginn'
                           ? formatTermin(row[key])
@@ -298,7 +295,7 @@ export function TurniereTable({ rows: initialRows }) {
                           </span>
                         : key === 'typ'
                           ? <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', background: row[key] === 'intern' ? 'rgba(248,113,113,0.1)' : 'rgba(134,239,172,0.1)', color: row[key] === 'intern' ? '#f87171' : '#86efac', border: `1px solid ${row[key] === 'intern' ? 'rgba(248,113,113,0.25)' : 'rgba(134,239,172,0.25)'}` }}>
-                            {row[key] === 'intern' ? 'Intern' : 'Öffentlich'}
+                            {row[key] === 'intern' ? t('tour.internal') : t('tour.public')}
                           </span>
                         : key === 'href'
                           ? row[key]

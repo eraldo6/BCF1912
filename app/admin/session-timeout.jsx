@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '../../lib/supabase/client'
+import { useAdminT } from './admin-i18n'
 
 const TIMEOUT_MS = 5 * 60 * 1000
 
 export function SessionTimeout() {
+  const { t } = useAdminT()
   const router = useRouter()
   const timerRef = useRef(null)
   const lastActivityRef = useRef(Date.now())
@@ -69,8 +71,8 @@ export function SessionTimeout() {
     }}>
       <span style={{ color: isCountdown ? (isWarning ? '#ef4444' : 'var(--bone-300)') : '#22c55e', opacity: 0.8 }}>
         {isCountdown
-          ? `Sitzung: ${minutes}:${seconds.toString().padStart(2, '0')}`
-          : 'Sitzung aktiv'}
+          ? `${t('dash.session')}: ${minutes}:${seconds.toString().padStart(2, '0')}`
+          : t('dash.sessionActive')}
       </span>
     </div>
   )

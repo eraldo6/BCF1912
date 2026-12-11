@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useEffect } from 'react'
 import { createClient } from '../../lib/supabase/client'
+import { useAdminT } from './admin-i18n'
 import { createGalerieBild, deleteGalerieBild, toggleGalerieVeroeffentlicht } from './galerie-actions'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -17,22 +18,23 @@ const labelStyle = {
 }
 
 function DeleteModal({ row, onConfirm, onCancel, isPending }) {
+  const { t } = useAdminT()
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', maxWidth: '420px', width: '100%', margin: '0 16px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '16px' }}>
-          Bild wirklich löschen?
+          {t('gal.deleteQ')}
         </h3>
         <p style={{ color: 'var(--bone-400)', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', marginBottom: '16px' }}>
-          Das Bild wird unwiderruflich aus der Galerie und dem Speicher gelöscht.
+          {t('gal.deleteInfo')}
         </p>
         {row.bild_url && (
           <img src={row.bild_url} alt="" style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', borderRadius: '6px', marginBottom: '24px' }} />
         )}
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
           <button onClick={onConfirm} disabled={isPending} style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', padding: '10px 20px', cursor: isPending ? 'not-allowed' : 'pointer', opacity: isPending ? 0.6 : 1, fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>
-            {isPending ? 'Wird gelöscht…' : 'Ja, löschen'}
+            {isPending ? t('common.deleting') : t('common.yesDelete')}
           </button>
         </div>
       </div>
@@ -41,6 +43,7 @@ function DeleteModal({ row, onConfirm, onCancel, isPending }) {
 }
 
 function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }) {
+  const { t } = useAdminT()
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
   const [uploading, setUploading] = useState(false)
@@ -52,7 +55,7 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > MAX_FILE_SIZE) {
-      setSaveError('Maximale Dateigröße: 10 MB. Bei größeren Dateien bitte den Administrator kontaktieren.')
+      setSaveError(t('gal.tooBig'))
       e.target.value = ''
       return
     }
@@ -63,7 +66,7 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!imageFile) { setSaveError('Bitte ein Bild auswählen.'); return }
+    if (!imageFile) { setSaveError(t('gal.pickImage')); return }
 
     setSaveError(null)
     setUploading(true)
@@ -78,7 +81,7 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
 
     if (uploadError) {
       console.error('[Galerie upload error]', uploadError)
-      setSaveError('Bild-Upload fehlgeschlagen. Bitte Administrator kontaktieren.')
+      setSaveError(t('common.uploadFailed'))
       setUploading(false)
       onError()
       return
@@ -105,7 +108,7 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
       const result = await createGalerieBild(formData)
       if (result?.error) {
         console.error('[Galerie save error]', result.error)
-        setSaveError('Speichern fehlgeschlagen. Bitte Administrator kontaktieren.')
+        setSaveError(t('common.saveFailed'))
         onError()
       } else {
         onSuccess()
@@ -117,28 +120,28 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '480px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '24px' }}>
-          Bild zur Galerie hinzufügen
+          {t('gal.addTitle')}
         </h3>
 
         <form onSubmit={handleSubmit}>
           <div style={{ display: 'grid', gap: '16px', marginBottom: '16px' }}>
             <div>
-              <label style={labelStyle}>Bild *</label>
+              <label style={labelStyle}>{t('gal.imageLabel')}</label>
               <input type="file" accept="image/*" onChange={handleFileChange} style={{ color: 'var(--bone-300)', fontSize: '0.875rem' }} />
-              <p style={{ color: 'var(--bone-600)', fontSize: '0.75rem', marginTop: '4px' }}>Maximale Dateigröße: 10 MB</p>
+              <p style={{ color: 'var(--bone-600)', fontSize: '0.75rem', marginTop: '4px' }}>{t('gal.maxSize')}</p>
               {imagePreview && (
-                <img src={imagePreview} alt="Vorschau" style={{ marginTop: '8px', width: '100%', maxHeight: '200px', objectFit: 'cover', borderRadius: '6px' }} />
+                <img src={imagePreview} alt={t('common.preview')} style={{ marginTop: '8px', width: '100%', maxHeight: '200px', objectFit: 'cover', borderRadius: '6px' }} />
               )}
             </div>
             <div>
-              <label style={labelStyle}>Beschriftung</label>
-              <input name="titel" type="text" style={inputStyle} placeholder="z.B. Vereinsmeisterschaft 2026" />
+              <label style={labelStyle}>{t('gal.caption')}</label>
+              <input name="titel" type="text" style={inputStyle} placeholder={t('gal.captionPh')} />
             </div>
             <div>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{t('col.status')}</label>
               <select name="veroeffentlicht" style={inputStyle} defaultValue="false">
-                <option value="false">Entwurf</option>
-                <option value="true">Veröffentlicht</option>
+                <option value="false">{t('common.draft')}</option>
+                <option value="true">{t('common.published')}</option>
               </select>
             </div>
           </div>
@@ -150,9 +153,9 @@ function UploadModal({ onClose, onSuccess, onError, isPending, startTransition }
           )}
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
             <button type="submit" disabled={isPending || uploading} className="btn btn-brass" style={{ fontSize: '0.875rem', opacity: (isPending || uploading) ? 0.6 : 1 }}>
-              {uploading ? 'Wird hochgeladen…' : isPending ? 'Wird gespeichert…' : 'Hochladen'}
+              {uploading ? t('gal.uploading') : isPending ? t('common.saving') : t('gal.uploadBtn')}
             </button>
           </div>
         </form>
@@ -169,6 +172,7 @@ function formatSize(bytes) {
 }
 
 export function GalerieTable({ rows: initialRows, userMap = {} }) {
+  const { t } = useAdminT()
   const [rows, setRows] = useState(initialRows)
   useEffect(() => { setRows(initialRows) }, [initialRows])
   const [deleteRow, setDeleteRow] = useState(null)
@@ -179,8 +183,8 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setToast(null), 3000)
+    return () => clearTimeout(timer)
   }, [toast])
 
   const handleConfirmDelete = () => {
@@ -188,9 +192,9 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
       const result = await deleteGalerieBild(deleteRow.id, deleteRow.storage_path)
       if (result?.error) {
         console.error('[Galerie delete error]', result.error)
-        setToast({ type: 'error', text: 'Löschen fehlgeschlagen. Bitte Administrator kontaktieren.' })
+        setToast({ type: 'error', text: t('common.deleteFailed') })
       } else {
-        setToast({ type: 'success', text: 'Bild gelöscht' })
+        setToast({ type: 'success', text: t('gal.deleted') })
       }
       setDeleteRow(null)
     })
@@ -206,9 +210,9 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>Galerie</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>{t('gal.heading')}</h2>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--bone-500)' }}>
-            {rows.length} / 15 Bilder
+            {rows.length} / 15 {t('gal.images')}
           </span>
         </div>
         <button
@@ -216,17 +220,17 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
           disabled={rows.length >= 15}
           className="btn btn-brass"
           style={{ fontSize: '0.875rem', opacity: rows.length >= 15 ? 0.4 : 1, cursor: rows.length >= 15 ? 'not-allowed' : 'pointer' }}
-          title={rows.length >= 15 ? 'Maximum von 15 Bildern erreicht' : undefined}
+          title={rows.length >= 15 ? t('gal.maxReached') : undefined}
         >
-          + Bild hochladen
+          {t('gal.upload')}
         </button>
       </div>
 
       {showUpload && (
         <UploadModal
           onClose={() => setShowUpload(false)}
-          onSuccess={() => { setShowUpload(false); setToast({ type: 'success', text: 'Bild erfolgreich hochgeladen' }) }}
-          onError={() => setToast({ type: 'error', text: 'Hochladen fehlgeschlagen. Bitte Administrator kontaktieren.' })}
+          onSuccess={() => { setShowUpload(false); setToast({ type: 'success', text: t('gal.uploaded') }) }}
+          onError={() => setToast({ type: 'error', text: t('gal.uploadFailed') })}
           isPending={isPending}
           startTransition={startTransition}
         />
@@ -251,7 +255,7 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
       )}
 
       {rows.length === 0 ? (
-        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Noch keine Bilder in der Galerie.</p>
+        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>{t('gal.empty')}</p>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '16px', marginTop: '32px' }}>
           {rows.map(row => (
@@ -272,17 +276,17 @@ export function GalerieTable({ rows: initialRows, userMap = {} }) {
                         const result = await toggleGalerieVeroeffentlicht(row.id, row.veroeffentlicht)
                         if (result?.error) {
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, veroeffentlicht: row.veroeffentlicht } : r))
-                          setToast({ type: 'error', text: 'Fehler beim Ändern des Status.' })
+                          setToast({ type: 'error', text: t('common.statusError') })
                         } else {
-                          setToast({ type: 'success', text: next ? 'Veröffentlicht' : 'Als Entwurf gespeichert' })
+                          setToast({ type: 'success', text: next ? t('common.published') : t('common.savedAsDraft') })
                         }
                       })
                     }}
                     style={{ background: row.veroeffentlicht ? 'rgba(22,163,74,0.15)' : 'rgba(255,255,255,0.06)', color: row.veroeffentlicht ? '#4ade80' : 'var(--bone-500)', border: `1px solid ${row.veroeffentlicht ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.1)'}`, borderRadius: '4px', padding: '2px 6px', fontSize: '0.65rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', lineHeight: 1.4 }}
                   >
-                    {row.veroeffentlicht ? 'Veröffentlicht' : 'Entwurf'}
+                    {row.veroeffentlicht ? t('common.published') : t('common.draft')}
                   </button>
-                  <button onClick={() => setDeleteRow(row)} title="Löschen" style={{ color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}>
+                  <button onClick={() => setDeleteRow(row)} title={t('common.delete')} style={{ color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="3 6 5 6 21 6" />
                       <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

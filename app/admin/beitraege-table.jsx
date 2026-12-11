@@ -2,29 +2,23 @@
 
 import { useState, useRef, useTransition, useEffect } from 'react'
 import { createClient } from '../../lib/supabase/client'
+import { useAdminT } from './admin-i18n'
 import { createBeitrag, updateBeitrag, softDeleteBeitrag, toggleBeitragVeroeffentlicht } from './beitraege-actions'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const COLUMNS = [
-  { key: 'veroeffentlicht', label: 'Status' },
-  { key: 'quelle_info',       label: 'Erstellt von' },
-  { key: 'created_at',       label: 'Erstellt am' },
-  { key: 'aktualisiert_von', label: 'Bearbeitet von' },
-  { key: 'updated_at',       label: 'Aktualisiert am' },
-  { key: 'datum',           label: 'Anzeigedatum' },
-  { key: 'titel',           label: 'Titel' },
-  { key: 'subtitel',        label: 'Subtitel' },
-  { key: 'inhalt',          label: 'Inhalt' },
-  { key: 'bild_url',        label: 'Bild' },
+  { key: 'veroeffentlicht', label: 'col.status' },
+  { key: 'quelle_info',       label: 'col.createdBy' },
+  { key: 'created_at',       label: 'col.createdAt' },
+  { key: 'aktualisiert_von', label: 'col.updatedBy' },
+  { key: 'updated_at',       label: 'col.updatedAt' },
+  { key: 'datum',           label: 'col.displayDate' },
+  { key: 'titel',           label: 'col.title' },
+  { key: 'subtitel',        label: 'col.subtitle' },
+  { key: 'inhalt',          label: 'col.content' },
+  { key: 'bild_url',        label: 'col.image' },
 ]
-
-function formatDatum(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'
-}
 
 const inputStyle = {
   width: '100%', background: 'var(--ink-300)',
@@ -62,19 +56,20 @@ function TitelCounter({ name, max, initialLen = 0 }) {
 }
 
 function DeleteModal({ row, onConfirm, onCancel, isPending }) {
+  const { t } = useAdminT()
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', maxWidth: '420px', width: '100%', margin: '0 16px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '16px' }}>
-          Beitrag wirklich löschen?
+          {t('news.deleteQ')}
         </h3>
         <p style={{ color: 'var(--bone-300)', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', background: 'var(--ink-200)', padding: '10px 12px', borderRadius: '6px', marginBottom: '24px' }}>
           {row.titel ?? row.id}
         </p>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+          <button onClick={onCancel} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
           <button onClick={onConfirm} disabled={isPending} style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', padding: '10px 20px', cursor: isPending ? 'not-allowed' : 'pointer', opacity: isPending ? 0.6 : 1, fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>
-            {isPending ? 'Wird gelöscht…' : 'Ja, löschen'}
+            {isPending ? t('common.deleting') : t('common.yesDelete')}
           </button>
         </div>
       </div>
@@ -83,6 +78,7 @@ function DeleteModal({ row, onConfirm, onCancel, isPending }) {
 }
 
 function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransition, userMap }) {
+  const { t } = useAdminT()
   const isEdit = row != null
   const [saveError, setSaveError] = useState(null)
   const [imageFile, setImageFile] = useState(null)
@@ -115,7 +111,7 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
       if (uploadError) {
         console.error('[Image upload error]', uploadError)
-        setSaveError('Bild-Upload fehlgeschlagen. Bitte Administrator kontaktieren.')
+        setSaveError(t('common.uploadFailed'))
         setUploading(false)
         onError()
         return
@@ -133,7 +129,7 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
       if (result?.error) {
         console.error('[Beitrag save error]', result.error)
-        setSaveError('Speichern fehlgeschlagen. Bitte Administrator kontaktieren.')
+        setSaveError(t('common.saveFailed'))
         onError()
       } else {
         onSuccess()
@@ -145,7 +141,7 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto', padding: '24px 16px' }}>
       <div style={{ background: 'var(--ink-100)', border: '1px solid var(--ink-300)', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '560px' }}>
         <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-100)', fontSize: '1.25rem', marginBottom: '24px' }}>
-          {isEdit ? 'Beitrag bearbeiten' : 'Neuen Beitrag anlegen'}
+          {isEdit ? t('news.editTitle') : t('news.createTitle')}
         </h3>
 
         <form onSubmit={handleSubmit} key={row?.id ?? 'create'}>
@@ -153,62 +149,62 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
             <div>
               <label style={{ ...labelStyle, display: 'flex', justifyContent: 'space-between' }}>
-                <span>Titel *</span>
+                <span>{t('news.titleLabel')}</span>
                 <TitelCounter name="titel" max={55} initialLen={row?.titel?.length ?? 0} />
               </label>
-              <input name="titel" type="text" required maxLength={55} pattern=".*\S.*" style={inputStyle} defaultValue={row?.titel ?? ''} placeholder="z.B. Vereinsmeisterschaft 2026" />
+              <input name="titel" type="text" required maxLength={55} pattern=".*\S.*" style={inputStyle} defaultValue={row?.titel ?? ''} placeholder={t('news.titlePh')} />
             </div>
 
             <div>
               <label style={{ ...labelStyle, display: 'flex', justifyContent: 'space-between' }}>
-                <span>Subtitel *</span>
+                <span>{t('news.subtitleLabel')}</span>
                 <TitelCounter name="subtitel" max={80} initialLen={row?.subtitel?.length ?? 0} />
               </label>
-              <input name="subtitel" type="text" required maxLength={80} pattern=".*\S.*" style={inputStyle} defaultValue={row?.subtitel ?? ''} placeholder="z.B. Rückblick auf ein spannendes Turnier" />
+              <input name="subtitel" type="text" required maxLength={80} pattern=".*\S.*" style={inputStyle} defaultValue={row?.subtitel ?? ''} placeholder={t('news.subtitlePh')} />
             </div>
 
             <div>
-              <label style={labelStyle}>Anzeigedatum *</label>
+              <label style={labelStyle}>{t('news.displayDateLabel')}</label>
               <input name="datum" type="date" required style={inputStyle} defaultValue={row?.datum ?? ''} />
             </div>
 
             <div>
-              <label style={labelStyle}>Inhalt</label>
+              <label style={labelStyle}>{t('col.content')}</label>
               <textarea
                 name="inhalt"
                 rows={6}
                 style={{ ...inputStyle, resize: 'vertical' }}
                 defaultValue={row?.inhalt ?? ''}
-                placeholder="Text des Beitrags…"
+                placeholder={t('news.contentPh')}
                 onInput={e => {
                   const v = e.target.value
-                  e.target.setCustomValidity(v.length > 0 && !v.trim() ? 'Inhalt darf nicht nur aus Leerzeichen bestehen' : '')
+                  e.target.setCustomValidity(v.length > 0 && !v.trim() ? t('news.contentBlank') : '')
                 }}
               />
             </div>
 
             <div>
-              <label style={labelStyle}>Bild</label>
+              <label style={labelStyle}>{t('col.image')}</label>
               <input type="file" accept="image/*" onChange={handleFileChange} style={{ color: 'var(--bone-300)', fontSize: '0.875rem' }} />
               {imagePreview && (
                 <div style={{ marginTop: '8px', position: 'relative', display: 'inline-block' }}>
-                  <img src={imagePreview} alt="Vorschau" style={{ display: 'block', maxHeight: '160px', borderRadius: '6px', objectFit: 'cover' }} />
+                  <img src={imagePreview} alt={t('common.preview')} style={{ display: 'block', maxHeight: '160px', borderRadius: '6px', objectFit: 'cover' }} />
                   <button
                     type="button"
                     onClick={() => { setImagePreview(null); setImageFile(null); setImageRemoved(true) }}
                     style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(0,0,0,0.7)', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}
                   >
-                    ✕ entfernen
+                    {t('news.removeImage')}
                   </button>
                 </div>
               )}
             </div>
 
             <div>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{t('col.status')}</label>
               <select name="veroeffentlicht" style={inputStyle} defaultValue={row?.veroeffentlicht === true ? 'true' : 'false'}>
-                <option value="false">Entwurf</option>
-                <option value="true">Veröffentlicht</option>
+                <option value="false">{t('common.draft')}</option>
+                <option value="true">{t('common.published')}</option>
               </select>
             </div>
 
@@ -216,14 +212,14 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
 
           {saveError && (
             <p style={{ color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '6px', padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '0.8rem', marginBottom: '12px' }}>
-              Fehler: {saveError}
+              {t('common.error')}: {saveError}
             </p>
           )}
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '8px' }}>
-            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>Abbrechen</button>
+            <button type="button" onClick={onClose} className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>{t('common.cancel')}</button>
             <button type="submit" disabled={isPending || uploading} className="btn btn-brass" style={{ fontSize: '0.875rem', opacity: (isPending || uploading) ? 0.6 : 1 }}>
-              {uploading ? 'Bild wird hochgeladen…' : isPending ? 'Wird gespeichert…' : isEdit ? 'Änderungen speichern' : 'Beitrag anlegen'}
+              {uploading ? t('news.uploadingImage') : isPending ? t('common.saving') : isEdit ? t('common.saveChanges') : t('news.createBtn')}
             </button>
           </div>
         </form>
@@ -235,6 +231,7 @@ function BeitragModal({ row, onClose, onSuccess, onError, isPending, startTransi
 const DATA_COL_COUNT = COLUMNS.filter(c => c.key !== 'veroeffentlicht').length
 
 export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
+  const { t, formatDateTime: formatDatum, formatDate } = useAdminT()
   const [rows, setRows] = useState(initialRows)
   useEffect(() => { setRows(initialRows) }, [initialRows])
   const [sortCol, setSortCol] = useState('created_at')
@@ -250,8 +247,8 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 3000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setToast(null), 3000)
+    return () => clearTimeout(timer)
   }, [toast])
 
   const sorted = [...rows].sort((a, b) => {
@@ -273,10 +270,10 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
       const result = await softDeleteBeitrag(id)
       if (result?.error) {
         console.error('[Delete error]', result.error)
-        setToast({ type: 'error', text: 'Löschen fehlgeschlagen. Bitte Administrator kontaktieren.' })
+        setToast({ type: 'error', text: t('common.deleteFailed') })
       } else {
         setRows(prev => prev.filter(r => r.id !== id))
-        setToast({ type: 'success', text: 'Beitrag gelöscht' })
+        setToast({ type: 'success', text: t('news.deleted') })
       }
       setDeleteRow(null)
     })
@@ -294,15 +291,15 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>News Beiträge</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--bone-200)', fontSize: '1.4rem', margin: 0 }}>{t('news.heading')}</h2>
           {rows.length > 0 && (
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--bone-500)' }}>
-              {rows.length} {rows.length === 1 ? 'Eintrag' : 'Einträge'} · {DATA_COL_COUNT} Attribute
+              {rows.length} {rows.length === 1 ? t('common.entry') : t('common.entries')} · {DATA_COL_COUNT} {t('common.attributes')}
             </span>
           )}
         </div>
         <button onClick={() => setShowCreate(true)} className="btn btn-brass" style={{ fontSize: '0.875rem' }}>
-          + Neuer Beitrag
+          {t('news.new')}
         </button>
       </div>
 
@@ -310,8 +307,8 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
         <BeitragModal
           row={null}
           onClose={() => setShowCreate(false)}
-          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: 'Beitrag erfolgreich angelegt' }) }}
-          onError={() => setToast({ type: 'error', text: 'Speichern fehlgeschlagen. Bitte Administrator kontaktieren.' })}
+          onSuccess={() => { setShowCreate(false); setToast({ type: 'success', text: t('news.created') }) }}
+          onError={() => setToast({ type: 'error', text: t('common.saveFailed') })}
           isPending={isPending}
           startTransition={startTransition}
           userMap={userMap}
@@ -322,8 +319,8 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
         <BeitragModal
           row={editRow}
           onClose={() => setEditRow(null)}
-          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: 'Änderungen gespeichert' }) }}
-          onError={() => setToast({ type: 'error', text: 'Speichern fehlgeschlagen. Bitte Administrator kontaktieren.' })}
+          onSuccess={() => { setEditRow(null); setToast({ type: 'success', text: t('common.changesSaved') }) }}
+          onError={() => setToast({ type: 'error', text: t('common.saveFailed') })}
           isPending={isPending}
           startTransition={startTransition}
           userMap={userMap}
@@ -340,7 +337,7 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
       )}
 
       {rows.length === 0 ? (
-        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>Noch keine Beiträge.</p>
+        <p style={{ color: 'var(--bone-500)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>{t('news.empty')}</p>
       ) : (
         <>
           <div ref={topRef} onScroll={syncTop} className="admin-scroll" style={{ overflowX: 'auto', overflowY: 'hidden', marginBottom: '4px' }}>
@@ -356,7 +353,7 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
                     const active = sortCol === key
                     return (
                       <th key={key} onClick={() => handleSort(key)} style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--ink-300)', color: active ? 'var(--bone-200)' : 'var(--bone-500)', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' }}>
-                        {label} {active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
+                        {t(label)} {active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                       </th>
                     )
                   })}
@@ -367,13 +364,13 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
                   <tr key={row.id} style={{ borderBottom: '1px solid var(--ink-200)' }}>
                     <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
                       <div style={{ display: 'flex', gap: '6px' }}>
-                        <button onClick={() => setEditRow(row)} title="Bearbeiten" style={btnStyle}>
+                        <button onClick={() => setEditRow(row)} title={t('common.edit')} style={btnStyle}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                           </svg>
                         </button>
-                        <button onClick={() => setDeleteRow(row)} title="Löschen" style={btnStyle}>
+                        <button onClick={() => setDeleteRow(row)} title={t('common.delete')} style={btnStyle}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="3 6 5 6 21 6" />
                             <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
@@ -394,15 +391,15 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
                                   const result = await toggleBeitragVeroeffentlicht(row.id, row.veroeffentlicht)
                                   if (result?.error) {
                                     setRows(prev => prev.map(r => r.id === row.id ? { ...r, veroeffentlicht: row.veroeffentlicht } : r))
-                                    setToast({ type: 'error', text: 'Fehler beim Ändern des Status.' })
+                                    setToast({ type: 'error', text: t('common.statusError') })
                                   } else {
-                                    setToast({ type: 'success', text: next ? 'Veröffentlicht' : 'Als Entwurf gespeichert' })
+                                    setToast({ type: 'success', text: next ? t('common.published') : t('common.savedAsDraft') })
                                   }
                                 })
                               }}
                               style={{ background: row[key] ? 'rgba(22,163,74,0.15)' : 'rgba(255,255,255,0.06)', color: row[key] ? '#4ade80' : 'var(--bone-500)', border: `1px solid ${row[key] ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.1)'}`, borderRadius: '4px', padding: '2px 6px', fontSize: '0.65rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', lineHeight: 1.4 }}
                             >
-                              {row[key] ? 'Veröffentlicht' : 'Entwurf'}
+                              {row[key] ? t('common.published') : t('common.draft')}
                             </button>
                           : key === 'aktualisiert_von'
                             ? row.aktualisiert_von == null
@@ -418,7 +415,7 @@ export function BeitraegeTable({ rows: initialRows, userMap = {} }) {
                               : formatDatum(row[key])
                           : key === 'datum'
                             ? row[key]
-                              ? <span>{new Date(row[key]).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+                              ? <span>{formatDate(row[key])}</span>
                               : <span style={{ color: 'var(--bone-600)' }}>—</span>
                           : key === 'bild_url'
                             ? row[key]
